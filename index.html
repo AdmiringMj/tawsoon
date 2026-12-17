@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>توصون؟</title>
-<meta name="claude:search" content="A night-time illustrated arcade game in Arabic for fans heading to Aramco Stadium. The glowing petal-swirl stadium grows on the horizon as the player drives a lamp-lit road, finds the parking gate that matches their ticket block, catches allowed items at the security gate and beats a queue monster by answering ticket and gate questions. Each level teaches real matchday guidance, ending with a shareable result and a one-screen fan guide.">
+<meta name="claude:search" content="A night-time illustrated arcade game in Arabic for fans heading to Aramco Stadium. The player enters their ticket section, drives a lamp-lit road toward the glowing stadium, finds the parking gate that matches their section, catches allowed items at the security gate and beats a queue monster by answering ticket questions. Each level teaches real matchday guidance, ending with a shareable result and a one-screen fan guide.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800;900&family=Lalezar&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--n:#0b1026;--n2:#141b3d;--gold:#ffc94a;--org:#ff6a3d;--teal:#3fe0d0;--blue:#3aa0ff;--r:#ff4d5e;--g:#19c06f;--ink:#f4f1ea}
+:root{color-scheme:dark;--g:#00A651;--gd:#008a43;--b:#0066CC;--n:#06182b;--n2:#0b2440;--line:rgba(255,255,255,.12);--mut:rgba(255,255,255,.66);--r:#e5484d;--ink:#fff;--brand:linear-gradient(90deg,#00A651,#0066CC)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
-body{background:radial-gradient(120% 80% at 50% 0%,#1d2456 0%,#0b1026 55%,#05081a 100%);color:var(--ink);font:600 16px/1.6 Cairo,system-ui,sans-serif;overflow:hidden;display:grid;place-items:center}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(1.2px 1.2px at 12% 18%,#fff9 50%,transparent 51%),radial-gradient(1px 1px at 78% 12%,#fff8 50%,transparent 51%),radial-gradient(1.4px 1.4px at 64% 34%,#fffa 50%,transparent 51%),radial-gradient(1px 1px at 30% 62%,#fff6 50%,transparent 51%),radial-gradient(1.2px 1.2px at 88% 70%,#fff7 50%,transparent 51%),radial-gradient(1px 1px at 8% 86%,#fff6 50%,transparent 51%)}
+body{background:var(--n);color:var(--ink);font:400 16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow:hidden;display:grid;place-items:center}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 30px,rgba(255,255,255,.025) 30px 32px)}
 button{font:inherit;color:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -22,25 +22,25 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 <style>
 #stage{position:relative;width:100vw;height:100dvh;overflow:hidden;background:var(--n);touch-action:none;user-select:none;-webkit-user-select:none}
-@media(min-width:520px){#stage{width:430px;height:min(100dvh - 40px,880px);border-radius:28px;box-shadow:0 0 0 1px rgba(255,201,74,.35),0 0 60px rgba(255,120,50,.18),0 30px 80px rgba(0,0,0,.6)}}
+@media(min-width:520px){#stage{width:430px;height:min(100dvh - 40px,880px);border-radius:20px;box-shadow:0 0 0 1px var(--line),0 30px 80px rgba(0,0,0,.55)}}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
-#hud{position:absolute;top:0;inset-inline:0;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 14px 14px;background:linear-gradient(rgba(11,16,38,.85),rgba(11,16,38,0));z-index:3;transition:opacity .25s}
+#hud{position:absolute;top:0;inset-inline:0;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 14px 14px;background:linear-gradient(rgba(6,24,43,.9),rgba(6,24,43,0));z-index:3;transition:opacity .25s}
 #hud.off{opacity:0;pointer-events:none}
-#lvl{flex:1;font:22px/1 Lalezar,Cairo,sans-serif;text-shadow:0 0 14px rgba(255,180,80,.5)}
+#lvl{flex:1;font:700 19px/1 "IBM Plex Sans Arabic",sans-serif}
 #hearts{display:flex;gap:5px}
-.ht{width:20px;height:18px;fill:var(--r);filter:drop-shadow(0 0 5px rgba(255,77,94,.8))}
-.ht.off{fill:#3a3350;filter:none}
-#mute{width:38px;height:38px;border:1px solid rgba(255,255,255,.15);border-radius:50%;background:rgba(255,255,255,.08);display:grid;place-items:center}
+.ht{width:19px;height:17px;fill:var(--r)}
+.ht.off{fill:rgba(255,255,255,.2)}
+#mute{width:38px;height:38px;border:1px solid var(--line);border-radius:50%;background:rgba(6,24,43,.6);display:grid;place-items:center}
 #mute svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #mute.m .w{display:none}
-#prog{position:absolute;top:calc(env(safe-area-inset-top) + 54px);inset-inline:14px;height:6px;border-radius:6px;background:rgba(255,255,255,.12);z-index:3;transition:opacity .25s;overflow:hidden}
-#prog i{position:absolute;inset-block:0;right:0;width:0;border-radius:6px;background:linear-gradient(270deg,var(--org),var(--gold));box-shadow:0 0 12px rgba(255,170,60,.8)}
+#prog{position:absolute;top:calc(env(safe-area-inset-top) + 54px);inset-inline:14px;height:5px;border-radius:5px;background:rgba(255,255,255,.14);z-index:3;transition:opacity .25s;overflow:hidden}
+#prog i{position:absolute;inset-block:0;right:0;width:0;border-radius:5px;background:var(--brand)}
 #prog.off{opacity:0}
-#toast{position:absolute;top:calc(env(safe-area-inset-top) + 72px);left:50%;transform:translate(-50%,-10px);max-width:88%;padding:9px 16px;border-radius:999px;background:rgba(11,16,38,.9);border:1px solid rgba(255,201,74,.6);box-shadow:0 0 20px rgba(255,170,60,.25);font-weight:800;font-size:15px;text-align:center;opacity:0;transition:.25s;z-index:4;pointer-events:none;backdrop-filter:blur(6px)}
+#toast{position:absolute;top:calc(env(safe-area-inset-top) + 72px);left:50%;transform:translate(-50%,-8px);max-width:88%;padding:8px 16px;border-radius:10px;background:#fff;color:var(--n);font-weight:700;font-size:15px;text-align:center;opacity:0;transition:.2s;z-index:4;pointer-events:none;border-inline-start:5px solid var(--b)}
 #toast.on{opacity:1;transform:translate(-50%,0)}
-#toast.bad{border-color:var(--r);box-shadow:0 0 20px rgba(255,77,94,.35)}
-#toast.good{border-color:var(--g);box-shadow:0 0 20px rgba(25,192,111,.35)}
-#chip{position:absolute;top:calc(env(safe-area-inset-top) + 68px);right:14px;padding:3px 12px;border-radius:999px;background:linear-gradient(90deg,var(--org),var(--gold));color:#1a0f05;font-weight:900;font-size:14px;box-shadow:0 0 16px rgba(255,150,50,.5);z-index:3;display:none}
+#toast.bad{border-inline-start-color:var(--r)}
+#toast.good{border-inline-start-color:var(--g)}
+#chip{position:absolute;top:calc(env(safe-area-inset-top) + 68px);right:14px;padding:3px 12px;border-radius:6px;background:var(--b);color:#fff;font-weight:700;font-size:14px;z-index:3;display:none}
 #chip.on{display:block}
 </style>
 <div id="stage">
@@ -55,58 +55,68 @@ button{font:inherit;color:inherit;cursor:pointer}
 <div id="chip"></div>
 
 <style>
-#ov{position:absolute;inset:0;display:none;align-items:flex-end;justify-content:center;padding:16px 14px calc(env(safe-area-inset-bottom) + 18px);background:linear-gradient(rgba(11,16,38,0) 35%,rgba(11,16,38,.85));z-index:5}
+#ov{position:absolute;inset:0;display:none;align-items:flex-end;justify-content:center;padding:16px 14px calc(env(safe-area-inset-bottom) + 16px);background:linear-gradient(rgba(6,24,43,0) 35%,rgba(6,24,43,.85));z-index:5}
 #ov.on{display:flex}
-#ov.mid{align-items:center;background:rgba(5,8,26,.75)}
-.card{width:100%;max-height:86%;overflow:auto;background:linear-gradient(180deg,rgba(24,31,70,.94),rgba(11,16,38,.96));border:1px solid rgba(255,201,74,.35);border-radius:22px;box-shadow:0 20px 50px rgba(0,0,0,.55),0 0 40px rgba(255,140,60,.14);padding:20px 18px 14px;animation:pop .35s cubic-bezier(.2,.9,.3,1.2);backdrop-filter:blur(10px)}
-@keyframes pop{from{transform:translateY(18px) scale(.97);opacity:0}}
-.kick{margin:0;color:var(--gold);font:800 13px/1.5 Cairo,sans-serif}
-.card h2{margin:2px 0 6px;font:42px/1.05 Lalezar,Cairo,sans-serif;font-weight:400;text-shadow:0 0 22px rgba(255,170,60,.35)}
+#ov.mid{align-items:center;background:rgba(6,24,43,.8)}
+.card{position:relative;width:100%;max-height:88%;overflow:auto;background:var(--n);border:1px solid var(--line);border-radius:16px;padding:22px 18px 12px;animation:pop .25s ease-out}
+.card::before{content:"";position:absolute;top:0;inset-inline:0;height:4px;background:var(--brand)}
+@keyframes pop{from{transform:translateY(12px);opacity:0}}
+.kick{margin:0;color:var(--mut);font:600 13px/1.5 "IBM Plex Sans Arabic",sans-serif}
+.card h2{margin:2px 0 8px;font:700 32px/1.15 "IBM Plex Sans Arabic",sans-serif}
 .card p{margin:0 0 10px}
-.card b{color:var(--gold)}
-.how{padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.06);border-inline-start:3px solid var(--gold);font-size:15px;margin:4px 0 14px}
+.card b{color:#fff;font-weight:700}
+.hl{color:#5fd39a;font-weight:700}
+.how{padding:10px 14px;border-radius:10px;background:var(--n2);border-inline-start:4px solid var(--b);font-size:15px;margin:4px 0 14px}
 .card ul{margin:0 0 14px;padding:0;list-style:none;display:grid;gap:8px}
-.card li{padding:9px 13px;border-radius:12px;background:rgba(255,255,255,.05);border-inline-start:3px solid var(--teal)}
-.btn{display:block;width:100%;min-height:54px;border:0;border-radius:16px;background:linear-gradient(90deg,var(--org),var(--gold));color:#1a0f05;font:25px/1 Lalezar,Cairo,sans-serif;box-shadow:0 8px 24px rgba(255,120,50,.35),inset 0 1px 0 rgba(255,255,255,.4);margin:4px 0 10px;transition:transform .08s}
+.card li{padding:9px 13px;border-radius:10px;background:var(--n2);border-inline-start:4px solid var(--g)}
+.btn{display:block;width:100%;min-height:52px;border:0;border-radius:12px;background:var(--g);color:#fff;font:700 19px/1 "IBM Plex Sans Arabic",sans-serif;margin:4px 0 10px;transition:background .15s,transform .08s}
+.btn:hover{background:var(--gd)}
 .btn:active{transform:scale(.98)}
-.btn.alt{background:rgba(255,255,255,.08);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
-.btn:focus-visible,.opt:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
-.small{font-size:13px;opacity:.7;text-align:center;margin:0}
+.btn.alt{background:transparent;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
+.btn.alt:hover{background:rgba(255,255,255,.06)}
+.btn:focus-visible,.opt:focus-visible,.tk input:focus-visible{outline:3px solid #6fb2ff;outline-offset:3px}
+.small{font-size:13px;color:var(--mut);text-align:center;margin:0}
 .hero{text-align:center}
-.hero h1{margin:0 0 4px;font:clamp(80px,25vw,116px)/1 Lalezar,Cairo,sans-serif;color:#fff;text-shadow:0 0 26px rgba(255,170,60,.7),0 5px 0 var(--org)}
+.hero h1{margin:0 0 6px;font:700 clamp(68px,21vw,96px)/1.05 "IBM Plex Sans Arabic",sans-serif;color:#fff}
+.hero h1::after{content:"";display:block;width:84px;height:5px;margin:10px auto 0;border-radius:5px;background:var(--brand)}
 .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:6px 0 12px}
-.row3 .btn{font:900 24px/1 Cairo,sans-serif;background:#0b1733;color:#fff;border:1.5px solid #4aa3ff;box-shadow:0 0 18px rgba(58,160,255,.45)}
+.row3 .btn{font-size:22px;background:var(--b)}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 14px}
-.stats div{border-radius:14px;background:rgba(255,255,255,.06);padding:10px 6px;text-align:center}
-.stats b{display:block;font:28px/1.2 Lalezar,Cairo,sans-serif;color:var(--gold)}
-.stats span{font-size:13px;opacity:.8}
-.rank{font:46px/1.05 Lalezar,Cairo,sans-serif;color:var(--gold);text-shadow:0 0 24px rgba(255,170,60,.55);margin:2px 0 4px}
-.gh{font:24px/1.2 Lalezar,Cairo,sans-serif;margin:16px 0 8px;color:var(--gold)}
+.stats div{border-radius:10px;background:var(--n2);padding:10px 6px;text-align:center}
+.stats b{display:block;font:700 24px/1.3 "IBM Plex Sans Arabic",sans-serif}
+.stats span{font-size:13px;color:var(--mut)}
+.rank{font:700 38px/1.1 "IBM Plex Sans Arabic",sans-serif;margin:2px 0 4px}
+.gh{font:700 19px/1.3 "IBM Plex Sans Arabic",sans-serif;margin:18px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-.chips span{padding:4px 11px;border-radius:999px;background:rgba(255,77,94,.12);border:1px solid rgba(255,77,94,.45);font-size:14px}
+.chips span{padding:3px 10px;border-radius:6px;background:rgba(229,72,77,.14);border:1px solid rgba(229,72,77,.4);font-size:14px}
 .ptab{display:grid;gap:6px;margin:4px 0 14px}
-.ptab>*{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.05);color:inherit;text-decoration:none;border:1.5px solid transparent}
-.ptab b{font:900 15px/1 Cairo,sans-serif;color:#fff;background:#0b1733;border:1px solid #4aa3ff;border-radius:8px;padding:6px 8px;box-shadow:0 0 10px rgba(58,160,255,.4);flex:none}
+.ptab>*{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;background:var(--n2);color:inherit;text-decoration:none;border:1.5px solid transparent}
+.ptab b{font:700 15px/1 "IBM Plex Sans Arabic",sans-serif;color:#fff;background:var(--b);border-radius:6px;padding:6px 8px;flex:none}
 .ptab span{flex:1;font-size:15px}
-.ptab i{font-style:normal;font-size:13px;color:var(--gold);flex:none}
-.ptab .me{border-color:var(--gold);background:rgba(255,201,74,.1);box-shadow:0 0 16px rgba(255,201,74,.2)}
-.look{display:grid;gap:6px;font-weight:800;margin-bottom:6px}
-.look input{font:900 20px Cairo,sans-serif;padding:10px 14px;border-radius:12px;background:#fff;color:var(--n);border:0;width:100%}
-.look input:focus-visible{outline:3px solid var(--teal)}
-#blkr{min-height:1.6em;margin:4px 0 8px;color:var(--gold);font-weight:800}
+.ptab i{font-style:normal;font-size:13px;color:#6fb2ff;flex:none}
+.ptab .me{border-color:var(--g);background:rgba(0,166,81,.12)}
+bdi{unicode-bidi:isolate;direction:ltr;display:inline-block}
+.look{display:grid;gap:6px;font-weight:600;margin-bottom:6px}
+.look input,.tk input{font:700 20px "IBM Plex Sans Arabic",sans-serif;padding:10px 12px;border-radius:10px;background:#fff;color:var(--n);border:0;width:100%;text-align:center}
+#blkr,#tkr{min-height:1.6em;margin:4px 0 8px;color:#5fd39a;font-weight:700}
+#tkr.bad{color:#ff8a8d}
+.tk{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;margin:8px 0 4px}
+.tk label{display:grid;gap:4px;font-size:13px;color:var(--mut);font-weight:600}
+.note{display:flex;gap:10px;padding:10px 12px;border-radius:10px;background:rgba(0,102,204,.16);border:1px solid rgba(0,102,204,.45);font-size:14px;margin:6px 0 12px}
+.note svg{flex:none;width:20px;height:20px;fill:none;stroke:#6fb2ff;stroke-width:2;margin-top:2px}
 </style>
 <div id="ov" class="on"></div>
 
 <style>
-#quiz{position:absolute;inset-inline:0;bottom:0;display:none;padding:14px 14px calc(env(safe-area-inset-bottom) + 16px);background:linear-gradient(rgba(11,16,38,0),rgba(11,16,38,.94) 16%);z-index:4}
+#quiz{position:absolute;inset-inline:0;bottom:0;display:none;padding:14px 14px calc(env(safe-area-inset-bottom) + 16px);background:linear-gradient(rgba(6,24,43,0),rgba(6,24,43,.96) 16%);z-index:4}
 #quiz.on{display:block}
-.qt{height:6px;border-radius:6px;background:rgba(255,255,255,.12);margin-bottom:10px;overflow:hidden}
-.qt i{display:block;height:100%;width:100%;border-radius:6px;background:linear-gradient(270deg,var(--org),var(--gold));margin-inline-start:auto;box-shadow:0 0 10px rgba(255,170,60,.8)}
-.qq{margin:0 0 10px;font:36px/1.1 Lalezar,Cairo,sans-serif;text-shadow:0 0 18px rgba(255,170,60,.4)}
+.qt{height:5px;border-radius:5px;background:rgba(255,255,255,.14);margin-bottom:12px;overflow:hidden}
+.qt i{display:block;height:100%;width:100%;border-radius:5px;background:var(--brand);margin-inline-start:auto}
+.qq{margin:0 0 10px;font:700 26px/1.2 "IBM Plex Sans Arabic",sans-serif}
 .qa{display:grid;gap:8px}
-.opt{min-height:50px;padding:8px 14px;border:0;border-radius:14px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);text-align:start;font-weight:800;font-size:16px;transition:background .15s}
-.opt.ok{background:rgba(25,192,111,.25);box-shadow:inset 0 0 0 1.5px var(--g),0 0 18px rgba(25,192,111,.45)}
-.opt.no{background:rgba(255,77,94,.22);box-shadow:inset 0 0 0 1.5px var(--r),0 0 18px rgba(255,77,94,.45)}
+.opt{min-height:50px;padding:8px 14px;border:0;border-radius:12px;background:var(--n2);box-shadow:inset 0 0 0 1px var(--line);text-align:start;font-weight:600;font-size:16px}
+.opt.ok{background:rgba(0,166,81,.22);box-shadow:inset 0 0 0 2px var(--g)}
+.opt.no{background:rgba(229,72,77,.2);box-shadow:inset 0 0 0 2px var(--r)}
 .qf{margin:10px 0 0;min-height:1.6em;font-size:15px}
 </style>
 <div id="quiz"><div class="qt"><i></i></div><p class="qq"></p><div class="qa"></div><p class="qf"></p></div>
@@ -133,7 +143,7 @@ const ALLOW=[['📱','التذكرة بجوالك'],['👜','شنطة A4'],['�
 const BAN=[['🫙','قارورة زجاج'],['🍔','أكل من برا'],['☂️','شمسية كبيرة'],['🚩','علم بعصا'],['🥁','طبل'],['📯','بوق'],['🎆','ألعاب نارية'],['🔦','قلم ليزر'],['📷','كاميرا احترافية'],['🪑','كرسي قابل للطي'],['🤳','عصا سيلفي'],['🧳','شنطة أكبر من A4'],['🕯️','شموع'],['📢','مكبر صوت']];
 const QS=[
  {q:'التذكرة ما تفتح!',a:'أفتح WeBook ← الحجوزات ← التذكرة، وأطلّع رمز QR المباشر',w:['أصرخ على البوابة لين تفتح','أقول للحارس: والله عندي تذكرة'],why:'رمز QR المباشر من WeBook. وإذا علّقت، فريق التذاكر قدام البوابات الدوّارة.'},
- {q:'أي بوابة لك؟',a:'اللي مكتوبة في تذكرتي',w:['أقرب وحدة شفتها','مدخل كبار الشخصيات، شكله فاضي'],why:'بوابتك وقسمك مكتوبين في التذكرة.'},
+ {q:'أي بوابة لك؟',a:'اللي مكتوبة في تذكرتي',w:['أقرب وحدة شفتها','مدخل كبار الشخصيات، شكله فاضي'],why:'بوابتك مكتوبة في التذكرة، ورابط «ملعب أرامكو» في WeBook يوديك لها على الخرائط.'},
  {q:'وش في يدك؟ 🍔',a:'أرجّعه السيارة، فيه مطاعم في الدور ٢',w:['أدسّه في الجيب','أقول إنه دواء'],why:'الأكل والشرب من برا ما يدخل. المطاعم في ممرات الدور ٢.'},
  {q:'تفتيش الشنطة!',a:'أفتحها، ثواني وأدخل',w:['لا، هذي خصوصيتي','أقول: أنا أعرف المدير'],why:'الكل يمر بالتفتيش. بدون تفتيش ما فيه دخول.'},
  {q:'شنطتك كبيرة!',a:'أرجّعها السيارة',w:['أخليها عند الموظف لين أطلع','أدخل وأنا شايلها فوق راسي'],why:'المسموح لين مقاس A4، والموظفين ما يمسكون أغراض.'},
@@ -142,17 +152,17 @@ const QS=[
 ];
 const LV=[
  {id:'l1',scene:'road',name:'الطريق',kick:'المرحلة ١ من ٤',body:'الملعب يبان من بعيد.. ٤٧٬٤٩٠ مقعد، والشرقية كلها رايحة نفس المكان. وصّل سيارتك وتفادى الزحمة.',how:'المس يمين الشاشة أو يسارها عشان تغيّر المسار.',done:()=>'عدّيت الطريق',info:()=>['كل قسم في الملعب له <b>بوابة موقف</b> خاصة فيه، وبتعرف بوابتك في المرحلة الجاية.','جاي بتاكسي؟ منطقة سيارات الأجرة عند <b>المنحدر الشرقي</b>.','واطلع بدري. ما أحد يحب يدخل مع صافرة البداية.']},
- {id:'l2',scene:'park',name:'المواقف',kick:'المرحلة ٢ من ٤',body:()=>`تذكرتك في <b>قسم ${G.block}</b>، وكل مجموعة أقسام لها بوابة موقف. لقها في الجدول، وادخل منها.`,extra:()=>ptab(G.gate),how:'احفظ رقم بوابتك، وغيّر المسار يمين ويسار.',done:()=>'صفّيت عند بوابة '+G.gate,info:()=>[`قسم ${G.block} ← <b>بوابة الموقف ${G.gate}</b>.`,'بوابة الموقف تعتمد على قسمك في التذكرة، ولكل بوابة موقع على الخرائط في الدليل آخر اللعبة.','من الموقف تمشي على <b>المنحدرات</b> لين توصل الملعب.','صوّر رقم البوابة. بتشكرنا وإنت طالع.']},
+ {id:'l2',scene:'park',name:'المواقف',kick:'المرحلة ٢ من ٤',body:()=>`تذكرتك في <b>قسم ${G.block}</b>، وكل مجموعة أقسام لها بوابة موقف. لقها في الجدول، وادخل منها.`,extra:()=>ptab(G.gate),how:'احفظ رقم بوابتك، وغيّر المسار يمين ويسار.',done:()=>'صفّيت عند بوابة '+G.gate,info:()=>[`قسم ${G.block} ← <b>بوابة الموقف ${G.gate}</b>.`,'بوابة الموقف تعتمد على قسمك في التذكرة.','في تذكرتك على <b>WeBook</b>، اضغط «ملعب أرامكو» تحت «مكان»، ويوديك لبوابتك على الخرائط مباشرة.','من الموقف تمشي على <b>المنحدرات</b> لين توصل الملعب.','صوّر رقم البوابة. بتشكرنا وإنت طالع.']},
  {id:'l3',scene:'gate',name:'البوابة',kick:'المرحلة ٣ من ٤',body:'الأغراض طايحة عليك. التقط المسموح بشنطتك، وخلّ الممنوع يطيح. تحتاج ٦ أغراض مسموحة.',how:'اسحب الشنطة يمين ويسار.',done:()=>'عدّيت التفتيش',info:()=>['الشنط لين مقاس <b>A4</b>، وتنفتح للفحص. بدون فحص ما فيه دخول.','الأكل والشرب من برا يبقى برا، والمطاعم في <b>ممرات الدور ٢</b>.','مسموح: الدواء بوصفة، كلاب المساعدة، وأغطية الوجه الطبية والدينية.','الممنوع يرجع السيارة، والموظفين ما يمسكون أغراض.']},
  {id:'boss',scene:'boss',name:'وحش الطابور',kick:'الزعيم الأخير',body:'وصلت البوابة، بس الطابور ما راح يخليك تعدّي بسهولة. يهاجمك بأسئلة، جاوب صح وبسرعة.',how:'كل جواب صح ضربة، وكل غلط ينقص قلب.'}
 ];
-const PG=[[1,'301–311 و Directors Lounge','https://maps.app.goo.gl/SW6zBRMz4qC18xgx5'],[2,'201–204 و 240','https://maps.app.goo.gl/XNcLjkxBdgSep9j9A'],[3,'205–215 و 231–239','https://maps.app.goo.gl/ds9Y2hEQEpjjj8nm7'],[6,'216–230','https://maps.app.goo.gl/B8rCFkWkaqaF6Uu1A'],[8,'312–337','https://maps.app.goo.gl/atJqzcQ6NQGgg99B7']];
+const PG=[[1,'<bdi>301–311</bdi>، Directors Lounge','https://maps.app.goo.gl/SW6zBRMz4qC18xgx5'],[2,'<bdi>201–204</bdi>، <bdi>240</bdi>','https://maps.app.goo.gl/XNcLjkxBdgSep9j9A'],[3,'<bdi>205–215</bdi>، <bdi>231–239</bdi>','https://maps.app.goo.gl/ds9Y2hEQEpjjj8nm7'],[6,'<bdi>216–230</bdi>','https://maps.app.goo.gl/B8rCFkWkaqaF6Uu1A'],[8,'<bdi>312–337</bdi>','https://maps.app.goo.gl/atJqzcQ6NQGgg99B7']];
 const GATES=PG.map(p=>p[0]);
 function gateFor(b){if(b>=301&&b<=311)return 1;if(b>=312&&b<=337)return 8;if((b>=201&&b<=204)||b===240)return 2;if((b>=205&&b<=215)||(b>=231&&b<=239))return 3;if(b>=216&&b<=230)return 6;return null}
 const ptab=(me,links)=>`<div class="ptab">${PG.map(([g,b,u])=>links?`<a href="${u}" target="_blank" rel="noopener" data-g="${g}"><b>P${g}</b><span>${b}</span><i>الخريطة ↗</i></a>`:`<div class="${g===me?'me':''}"><b>P${g}</b><span>${b}</span></div>`).join('')}</div>`;
 const GUIDE=[
  ['الوصول','gates'],
- ['التذكرة والبوابة',['بوابتك وقسمك مكتوبين في التذكرة.','افتح <b>WeBook ← الحجوزات ← التذكرة</b>، وطلّع رمز QR المباشر.','فريق التذاكر قدام البوابات الدوّارة.']],
+ ['التذكرة والبوابة',['بوابتك وقسمك ووقت فتح البوابات مكتوبة في التذكرة.','افتح <b>WeBook ← الحجوزات ← التذكرة</b>، وطلّع رمز QR المباشر.','فريق التذاكر قدام البوابات الدوّارة.']],
  ['التفتيش',['الكل يمر بالتفتيش، وكل شنطة تنفحص.','الشنط لين مقاس <b>A4</b>.','الأكل والشرب من برا ما يدخل، والمطاعم في الدور ٢.','مسموح: الدواء بوصفة أو خطاب طبيب، كلاب المساعدة، أغطية الوجه الطبية والدينية.']],
  ['الممنوعات',null],
  ['وإذا احتجت شي',['المفقودات: مركز الأمن، الدور الأرضي 00.','دورات المياه والمصليات والمطاعم والإسعافات في ممرات الدور ٢.']]
@@ -174,7 +184,7 @@ function hearts(){$('#hearts').innerHTML=[0,1,2].map(i=>HEART(i<G.hearts)).join(
 let tT=0;
 function toast(msg,kind=''){const t=$('#toast');t.textContent=msg;t.className='on '+kind;clearTimeout(tT);tT=setTimeout(()=>t.className='',1700)}
 function prog(p){G.p=Math.min(1,p);$('#prog i').style.width=G.p*100+'%'}
-function chip(on){const c=$('#chip');c.textContent=on?'تذكرتك · قسم '+G.block:'';c.className=on?'on':''}
+function chip(on){const c=$('#chip');c.textContent=on?'قسم '+G.block+(G.my&&G.my.r?' · صف '+G.my.r:'')+(G.my&&G.my.n?' · مقعد '+G.my.n:''):'';c.className=on?'on':''}
 function show(html,mid){ov.innerHTML='<div class="card">'+html+'</div>';ov.className='on'+(mid?' mid':'');const b=ov.querySelector('button');if(b)setTimeout(()=>b.focus({preventScroll:true}),50)}
 function hide(){ov.className=''}
 function hud(on,progOn){$('#hud').classList.toggle('off',!on);$('#prog').classList.toggle('off',!progOn)}
@@ -182,7 +192,11 @@ const fmt=s=>{s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(
 
 /* ---------- flow ---------- */
 function titleScreen(){G.state='title';G.scene='title';G.level=0;G.p=0;L={objs:[],px:LANES[1],lane:1};hud(false,false);chip(false);quiz.className='';
- show(`<div class="hero"><p class="kick">ARAMCO STADIUM · ملعب أرامكو</p><h1>توصون؟</h1><p>الطريق للملعب في ٤ مراحل، وكل مرحلة تعلّمك شي بتحتاجه يوم المباراة.</p><button class="btn" data-act="start">يلا نطلع</button><p class="small">دقيقتين تقريبًا · الصوت شغّال</p></div>`)}
+ show(`<div class="hero"><p class="kick">ARAMCO STADIUM · ملعب أرامكو</p><h1>توصون؟</h1><p>الطريق للملعب في ٤ مراحل، وكل مرحلة تعلّمك شي بتحتاجه يوم المباراة.</p><button class="btn" data-act="ticket">ابدأ</button><p class="small">دقيقتين تقريبًا · الصوت شغّال</p></div>`)}
+function ticket(){show(`<p class="kick">قبل لا نطلع</p><h2>وش في تذكرتك؟</h2><p>اكتب تفاصيل تذكرتك من WeBook، ونوريك طريقك أنت بالضبط.</p><div class="tk"><label>القسم<input id="tkS" inputmode="numeric" maxlength="3" placeholder="212" autocomplete="off"></label><label>الصف<input id="tkR" inputmode="numeric" maxlength="3" placeholder="–" autocomplete="off"></label><label>المقعد<input id="tkN" inputmode="numeric" maxlength="3" placeholder="–" autocomplete="off"></label></div><p id="tkr"></p><div class="note"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>في تذكرتك على WeBook، اضغط «ملعب أرامكو» تحت «مكان»، ويوديك لبوابتك على الخرائط مباشرة.</span></div><button class="btn" data-act="tkgo">يلا نطلع</button><button class="btn alt" data-act="tkskip">ما عندي تذكرة، العب بقسم عشوائي</button>`,1)}
+function tkCheck(){const v=($('#tkS')||{}).value||'',n=parseInt(v,10),g=gateFor(n),r=$('#tkr');if(!r)return null;r.className='';
+ if(!v){r.textContent='';return null}if(g){r.textContent=`قسم ${n} ← بوابة الموقف ${g}`;return g}
+ r.className='bad';r.textContent=(n>=401&&n<=440)?'أقسام الدور ٤٠٠: بوابة موقفها بتنضاف قريب. العب الحين بقسم عشوائي.':(v.length<3?'':'ما لقينا هالقسم. شوف الرقم تحت «القسم» في تذكرتك.');return null}
 function reset(){Object.assign(G,{level:0,hearts:3,retries:0,time:0,lot:null,lotOk:false,inv:0,p:0});hearts();intro()}
 function intro(){const lv=LV[G.level];G.state='card';G.scene=lv.scene;$('#lvl').textContent=lv.name;hud(true,lv.id!=='boss');prog(0);START[lv.id]();chip(lv.id==='l2');
  const v=x=>typeof x==='function'?x():(x||'');
@@ -200,15 +214,15 @@ function arrived(){G.state='card';G.scene='arrive';G.arT=performance.now()/1000;
 function result(line){const hs=G.retries?0:G.hearts,sc=hs+(G.lotOk?1:0);
  const rank=sc>=4?'أسطورة المدرج':sc===3?'مشجع درجة أولى':sc===2?'وصلت بالتمام':'وصلت مع صافرة البداية';G.rank=rank;
  show(`${line?'<p>'+line+'</p>':''}<p class="kick ar">نتيجتك</p><div class="rank">${rank}</div><div class="stats"><div><b>${fmt(G.time)}</b><span>الوقت</span></div><div><b>${hs}/3</b><span>القلوب</span></div><div><b>${G.lot?(G.lotOk?'✓':'✗'):'-'}</b><span>الموقف</span></div></div><p>جرّب توصل أسرع، وتحدّى خويّك.</p><button class="btn" data-act="share" id="shareBtn">شارك نتيجتك</button><button class="btn alt" data-act="guide">الدليل كامل في شاشة وحدة</button><button class="btn alt" data-act="again">العب مرة ثانية</button>`)}
-function guide(){show(`<p class="kick ar">يوم المباراة</p><h2>الدليل كامل</h2>${GUIDE.map(([h,l])=>`<div class="gh">${h}</div>`+(l==='gates'?`<label class="look">وين أصفّ؟ اكتب رقم قسمك من التذكرة<input id="blk" inputmode="numeric" maxlength="3" placeholder="212" autocomplete="off"></label><p id="blkr"></p>${ptab(0,1)}<ul><li>من الموقف تمشي على المنحدرات لين الملعب.</li><li>جاي بتاكسي؟ منطقة سيارات الأجرة عند المنحدر الشرقي.</li><li>صوّر رقم بوابة الموقف.</li></ul>`:l?`<ul>${l.map(x=>'<li>'+x+'</li>').join('')}</ul>`:`<div class="chips">${BANLIST.map(x=>'<span>'+x+'</span>').join('')}</div>`)).join('')}<button class="btn" data-act="back">رجوع</button>`,1)}
-ov.addEventListener('input',e=>{if(e.target.id!=='blk')return;const n=parseInt(e.target.value,10),r=$('#blkr'),g=gateFor(n);
+function guide(){show(`<p class="kick ar">يوم المباراة</p><h2>الدليل كامل</h2>${GUIDE.map(([h,l])=>`<div class="gh">${h}</div>`+(l==='gates'?`<label class="look">وين أصفّ؟ اكتب رقم قسمك من التذكرة<input id="blk" inputmode="numeric" maxlength="3" placeholder="212" autocomplete="off"></label><p id="blkr"></p>${ptab(0,1)}<ul><li>في تذكرتك على <b>WeBook</b>، اضغط «ملعب أرامكو» تحت «مكان»، ويوديك لبوابتك على الخرائط مباشرة.</li><li>من الموقف تمشي على المنحدرات لين الملعب.</li><li>جاي بتاكسي؟ منطقة سيارات الأجرة عند المنحدر الشرقي.</li><li>صوّر رقم بوابة الموقف.</li></ul>`:l?`<ul>${l.map(x=>'<li>'+x+'</li>').join('')}</ul>`:`<div class="chips">${BANLIST.map(x=>'<span>'+x+'</span>').join('')}</div>`)).join('')}<button class="btn" data-act="back">رجوع</button>`,1)}
+ov.addEventListener('input',e=>{if(e.target.id==='tkS'){tkCheck();return}if(e.target.id!=='blk')return;const n=parseInt(e.target.value,10),r=$('#blkr'),g=gateFor(n);
  ov.querySelectorAll('.ptab a').forEach(a=>a.classList.toggle('me',+a.dataset.g===g));
  r.textContent=!e.target.value?'':g?`قسم ${n} ← بوابة الموقف ${g}`:(n>=401&&n<=440)?'أقسام الدور ٤٠٠: بنضيف بواباتها قريب.':(String(n).length<3?'':'تأكد من رقم القسم في تذكرتك.')});
 async function share(){const txt=`وصلت ملعب أرامكو في ${fmt(G.time)} 🏟️ وطلعت «${G.rank}». جرّب توصل أسرع منّي! #ملعب_أرامكو`,b=$('#shareBtn');
  try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){}
  try{await navigator.clipboard.writeText(txt);b.textContent='انسخت النتيجة ✓'}catch(e){b.textContent='ما قدرنا ننسخ، صوّر الشاشة 📸'}}
 ov.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;e.stopPropagation();sfx.click();const a=b.dataset.act;
- if(a==='start')reset();else if(a==='go')go();else if(a==='next'){G.level++;intro()}else if(a==='retry')retry();
+ if(a==='ticket')ticket();else if(a==='tkgo'){if(tkCheck()){G.my={s:+$('#tkS').value,r:$('#tkR').value.trim(),n:$('#tkN').value.trim()};reset()}else{const r=$('#tkr');if(!r.textContent){r.className='bad';r.textContent='اكتب رقم القسم، أو العب بقسم عشوائي.'}$('#tkS').focus()}}else if(a==='tkskip'){G.my=null;reset()}else if(a==='start')reset();else if(a==='go')go();else if(a==='next'){G.level++;intro()}else if(a==='retry')retry();
  else if(a==='lot'){G.lotOk=+b.dataset.v===G.lot;result(G.lotOk?'صح! ذاكرتك قوية.. زي أرضيتنا 😄':`لا، كانت بوابة ${G.lot}. عشان كذا نقول صوّر رقم البوابة 😄`)}
  else if(a==='share')share();else if(a==='guide'){G.back=ov.innerHTML;guide()}else if(a==='back'){ov.innerHTML=G.back}else if(a==='again')reset()});
 
@@ -218,7 +232,7 @@ const CRASH=['شوي شوي! الملعب ما راح يطير','انتبه لل
 /* ---------- level 1: road ---------- */
 const START={
  l1(){L={t:0,dur:22,lane:1,px:LANES[1],objs:[],spawn:1,speed:62,defShown:0,lastLane:-1};G.inv=0},
- l2(){const bl=[];for(let i=201;i<=240;i++)bl.push(i);for(let i=301;i<=337;i++)bl.push(i);G.block=pick(bl);G.gate=gateFor(G.block);G.lot=G.gate;L={t:0,lane:1,px:LANES[1],objs:[],rows:[],n:0,total:4,speed:66,next:.9,after:0}},
+ l2(){const bl=[];for(let i=201;i<=240;i++)bl.push(i);for(let i=301;i<=337;i++)bl.push(i);G.block=G.my?G.my.s:pick(bl);G.gate=gateFor(G.block);G.lot=G.gate;L={t:0,lane:1,px:LANES[1],objs:[],rows:[],n:0,total:4,speed:66,next:.9,after:0}},
  l3(){L={t:0,bx:60,tx:60,items:[],next:.7,caught:0,need:6,speed:40}},
  boss(){L={hp:4,max:4,t:0,qs:shuffle(QS.slice()),qi:0,hitT:0,dead:0,qt:0,answering:false}}
 };
@@ -328,7 +342,7 @@ function drawObjs(){for(const o of L.objs){if(o.k==='car')ctx.drawImage(carOf(o.
 function drawRows(){const blink=Math.floor(performance.now()/300)%2;for(const r of (L.rows||[])){ctx.fillStyle='rgba(236,230,207,.8)';ctx.fillRect(18,r.y+20,84,.8);
  r.t.forEach((x,i)=>{const cx=LANES[i],X=cx-12,Y=r.y;
   if(x.k==='gate'){lit(glow('blue','47,140,255',.5),cx,Y+9,40);ctx.fillStyle='#0b1733';rr(ctx,X,Y,24,18,3);ctx.fill();ctx.strokeStyle='#4aa3ff';ctx.lineWidth=.8;ctx.stroke();
-   ctx.fillStyle='#9cc9ff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 4.4px Cairo,sans-serif';ctx.fillText('P',cx,Y+4.6);ctx.fillStyle='#fff';ctx.font='900 11px Cairo,sans-serif';ctx.fillText(String(x.g),cx,Y+12)}
+   ctx.fillStyle='#9cc9ff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='700 4.4px "IBM Plex Sans Arabic",sans-serif';ctx.fillText('P',cx,Y+4.6);ctx.fillStyle='#fff';ctx.font='700 11px "IBM Plex Sans Arabic",sans-serif';ctx.fillText(String(x.g),cx,Y+12)}
   else{for(let k=0;k<6;k++){ctx.fillStyle=k%2?'#f4f4f4':'#d9283a';ctx.fillRect(X+k*4,Y+6,4,5)}ctx.fillStyle='#2a2d33';ctx.fillRect(X+1,Y+11,2,6);ctx.fillRect(X+21,Y+11,2,6);
    if(blink){lit(glow('red','255,60,60',.7),X+2,Y+5,14);lit(glow('red','255,60,60',.7),X+22,Y+5,14)}ctx.fillStyle=blink?'#ff6b6b':'#7a1f1f';ctx.beginPath();ctx.arc(X+2,Y+5,1,0,7);ctx.arc(X+22,Y+5,1,0,7);ctx.fill()}})}}
 function concourse(y0){const g=ctx.createLinearGradient(0,y0,0,H);g.addColorStop(0,'#2a2430');g.addColorStop(1,'#14121c');ctx.fillStyle=g;ctx.fillRect(0,y0,W,H-y0);
@@ -337,7 +351,7 @@ function concourse(y0){const g=ctx.createLinearGradient(0,y0,0,H);g.addColorStop
 function turnstiles(y){for(let x=6;x<W;x+=18){ctx.fillStyle='#9aa3ad';rr(ctx,x,y,4,9,1);ctx.fill();ctx.fillStyle='#d6dde4';ctx.fillRect(x+.6,y+.6,1,7.8);lit(glow('green','0,230,120',.8),x+2,y+1.5,10);ctx.fillStyle='#4dff9a';ctx.fillRect(x+.8,y+1,2.4,1)}}
 function drawGate(){closeDome(74,190);concourse(74);turnstiles(76);
  ctx.textAlign='center';ctx.textBaseline='middle';const wg=glow('white','255,255,255',.28);
- for(const it of (L.items||[])){lit(wg,it.x,it.y,22);ctx.font='12px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';ctx.direction='ltr';ctx.fillText(it.e,it.x,it.y);ctx.direction='rtl';ctx.font='800 4.4px Cairo,sans-serif';ctx.lineWidth=1.4;ctx.strokeStyle='#0b1026';ctx.strokeText(it.n,it.x,it.y+9.5);ctx.fillStyle=it.ok?'#b9ffd8':'#ffd0d5';ctx.fillText(it.n,it.x,it.y+9.5)}
+ for(const it of (L.items||[])){lit(wg,it.x,it.y,22);ctx.font='12px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';ctx.direction='ltr';ctx.fillText(it.e,it.x,it.y);ctx.direction='rtl';ctx.font='700 4.4px "IBM Plex Sans Arabic",sans-serif';ctx.lineWidth=1.4;ctx.strokeStyle='#0b1026';ctx.strokeText(it.n,it.x,it.y+9.5);ctx.fillStyle=it.ok?'#b9ffd8':'#ffd0d5';ctx.fillText(it.n,it.x,it.y+9.5)}
  ctx.direction='ltr';if(!(G.inv>0&&Math.floor(G.inv*12)%2))ctx.drawImage(BAGS,(L.bx||60)-15,H-34,30,24)}
 function drawBoss(){closeDome(76,165);concourse(76);turnstiles(78);const t=L.t||0,base=Math.max(H*.5+8,128),d=L.dead||0,sx=L.hitT>0?(Math.random()-.5)*3:0;
  const pts=[];for(let i=9;i>=0;i--)pts.push({i,x:60+Math.sin(i*.85+t*1.6)*30*(.2+i/12)+sx,y:base-i*5.2});
