@@ -59,7 +59,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <div id="hud" class="off">
  <div id="lvl">الطريق</div>
  <div id="hearts"></div>
- <button id="mute" aria-label="الموسيقى والمؤثرات" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+ <button id="mute" disabled aria-label="الموسيقى والمؤثرات" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
 </div>
 <div id="prog" class="off"><i></i></div>
 <div id="toast"></div>
@@ -220,6 +220,30 @@ body::before{background:radial-gradient(ellipse at 50% 35%,#213a78,transparent 6
 .card:has(.tk) .tk:before{right:-5px}
 .card:has(.tk) .tk:after{left:-5px}
 .tk label{text-align:center}
+#stage .hero .lang{
+ left:auto;right:2.9%;top:5.9%;transform:translateY(-50%);width:23%;height:clamp(33px,4.9%,43px);
+ padding:0 2px;display:grid;place-items:center;color:#8affef;background:#102556;
+ border:2px solid #5ad9ec;box-shadow:inset 0 -3px #1a387c,0 3px #040926;
+ font-size:clamp(13px,min(3.85vw,2.35dvh),17px);line-height:1;white-space:nowrap
+}
+#stage .hero .lang:hover,#stage .hero .lang:focus-visible{background:#1b4075;color:#fff}
+#stage .hero .lang:active{transform:translateY(calc(-50% + 2px))}
+html[lang=en] .badge-art{float:right;margin:0 9px 2px 4px}
+html[lang=en] #chip{left:10px;right:auto}
+html[lang=en] :is(#prog,.qt) i{transform-origin:left}
+html[lang=en] .card{line-height:1.4}
+html[lang=en] .card h2,html[lang=en] .rank{line-height:1.15;margin:5px 0 12px}
+html[lang=en] .opt{line-height:1.22}
+html[lang=en] .qf{line-height:1.27}
+html[lang=en] .qq{font-size:clamp(17px,2.8dvh,24px)}
+html[lang=en] #quiz{max-height:60%}
+@media(max-height:690px){
+ html[lang=en] #quiz{padding:10px 10px 6px}
+ html[lang=en] .opt{font-size:14px;min-height:34px;padding:4px 7px}
+ html[lang=en] .qq{margin-bottom:4px}
+ html[lang=en] .qf{font-size:13px}
+}
+
 #quiz .opt:disabled{opacity:1}
 
 </style>
@@ -282,37 +306,73 @@ function tone(f,d=.08,type='square',v=.05,slide=0){if(muted||document.hidden)ret
 const sfx={good(){tone(660,.07);setTimeout(()=>tone(990,.1),70)},bad(){tone(170,.28,'sawtooth',.06,-90)},click(){tone(587,.06,'square',.028,196)},win(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.13),i*110))},hit(){tone(110,.16,'square',.08,220)}};
 $('#mute').onclick=e=>{e.stopPropagation();muted=!muted;$('#mute').setAttribute('aria-pressed',String(!muted));$('#mute').classList.toggle('m',muted);syncSound();if(!muted){sfx.click();playTheme()}};
 
-/* ---------- content ---------- */
 const LANES=[32,60,88];
-const ALLOW=[['📱','التذكرة بجوالك'],['👜','شنطة A4'],['💊','دواء بوصفة'],['😷','كمام طبي']];
-const BAN=[['🫙','قارورة زجاج'],['🍔','أكل من برا'],['☂️','شمسية كبيرة'],['🚩','علم بعصا'],['🥁','طبل'],['📯','بوق'],['🎆','ألعاب نارية'],['🔦','قلم ليزر'],['📷','كاميرا احترافية'],['🪑','كرسي قابل للطي'],['🤳','عصا سيلفي'],['🧳','شنطة أكبر من A4'],['🕯️','شموع'],['📢','مكبر صوت']];
-const QS=[
- {q:'التذكرة ما تفتح!',a:'أفتح WeBook ← الحجوزات ← التذكرة، وأطلّع رمز QR المباشر',w:['أصرخ على البوابة لين تفتح','أقول للحارس: والله عندي تذكرة'],why:'رمز QR المباشر من WeBook. وإذا علّقت، فريق التذاكر قدام البوابات الدوّارة.'},
- {q:'أي بوابة لك؟',a:'اللي مكتوبة في تذكرتي',w:['أقرب وحدة شفتها','مدخل كبار الشخصيات، شكله فاضي'],why:'بوابتك مكتوبة في التذكرة، ورابط «ملعب أرامكو» في WeBook يوديك لها على الخرائط.'},
- {q:'وش في يدك؟ 🍔',a:'أرجّعه السيارة، فيه مطاعم في الدور ٢',w:['أدسّه في الجيب','أقول إنه دواء'],why:'الأكل والشرب من برا ما يدخل. المطاعم في ممرات الدور ٢.'},
- {q:'تفتيش الشنطة!',a:'أفتحها، ثواني وأدخل',w:['لا، هذي خصوصيتي','أقول: أنا أعرف المدير'],why:'الكل يمر بالتفتيش. بدون تفتيش ما فيه دخول.'},
- {q:'شنطتك كبيرة!',a:'أرجّعها السيارة',w:['أخليها عند الموظف لين أطلع','أدخل وأنا شايلها فوق راسي'],why:'المسموح لين مقاس A4، والموظفين ما يمسكون أغراض.'},
- {q:'وين بتوقف سيارتك؟',a:'عند بوابة الموقف اللي تناسب قسمي',w:['أقرب مكان للملعب، حتى لو على الرصيف','موقف كبار الزوار، أحد ما بينتبه'],why:'كل مجموعة أقسام لها بوابة موقف. شوف قسمك في التذكرة.'},
- {q:'معك علم بعصا؟',a:'أرجّعه السيارة',w:['أكسر العصا وأدخل العلم','أخبيه في الكم'],why:'الأعلام والعصي ما تدخل. ترجّعها السيارة ونستقبلك من جديد.'}
+/* ---------- content ---------- */
+let en=false;
+const T=(ar,english)=>en?english:ar;
+let ALLOW,BAN,QS,LV,PG,GUIDE,BANLIST,CRASH;
+function initialLanguage(){
+ try{
+  const lang=new URLSearchParams(location.search).get('lang');
+  if(lang==='ar'||lang==='en')return lang;
+  if(localStorage.getItem('tawsoon.language')==='en')return 'en'
+ }catch(e){}
+ return 'ar'
+}
+function setLanguage(lang,save=false){
+ en=lang==='en';
+ document.documentElement.lang=lang;
+ document.documentElement.dir=en?'ltr':'rtl';
+ document.title=T('كيف أوصل الملعب؟','Road to the Stadium')+' • '+T('أركيد ملعب أرامكو','Aramco Stadium Arcade')+' • 8-BIT';
+ $('#mute').setAttribute('aria-label',T('الموسيقى والمؤثرات','Music and sound effects'));
+ if(save){
+  try{localStorage.setItem('tawsoon.language',lang)}catch(e){}
+  try{
+   const url=new URL(location.href);
+   if(url.searchParams.has('lang')){
+    url.searchParams.set('lang',lang);
+    history.replaceState(history.state,'',url.href);
+   }
+  }catch(e){}
+ }
+
+
+ALLOW=[['📱',T('التذكرة بجوالك','Mobile ticket')],['👜',T('شنطة A4','A4 bag')],['💊',T('دواء بوصفة','Rx medicine')],['😷',T('كمام طبي','Face mask')]];
+BAN=[['🫙',T('قارورة زجاج','Glass bottle')],['🍔',T('أكل من برا','Outside food')],['☂️',T('شمسية كبيرة','Big umbrella')],['🚩',T('علم بعصا','Flag on pole')],['🥁',T('طبل','Drum')],['📯',T('بوق','Horn')],['🎆',T('ألعاب نارية','Fireworks')],['🔦',T('قلم ليزر','Laser pointer')],['📷',T('كاميرا احترافية','Pro camera')],['🪑',T('كرسي قابل للطي','Folding chair')],['🤳',T('عصا سيلفي','Selfie stick')],['🧳',T('شنطة أكبر من A4','Oversized bag')],['🕯️',T('شموع','Candles')],['📢',T('مكبر صوت','Megaphone')]];
+QS=[
+ {q:T('التذكرة ما تفتح!','Ticket won’t load?'),a:T('أفتح WeBook ← الحجوزات ← التذكرة، وأطلّع رمز QR المباشر','Open my ticket in WeBook for the live QR code'),w:[T('أصرخ على البوابة لين تفتح','Yell at the gate until it opens'),T('أقول للحارس: والله عندي تذكرة','Tell security I swear I have a ticket')],why:T('رمز QR المباشر من WeBook. وإذا علّقت، فريق التذاكر قدام البوابات الدوّارة.','Find your live QR code in WeBook under Bookings. The ticket team can help at the turnstiles.')},
+ {q:T('أي بوابة لك؟','Which gate is yours?'),a:T('اللي مكتوبة في تذكرتي','The one on my ticket'),w:[T('أقرب وحدة شفتها','The first one I see'),T('مدخل كبار الشخصيات، شكله فاضي','The VIP entrance looks quiet')],why:T('بوابتك مكتوبة في التذكرة، ورابط «ملعب أرامكو» في WeBook يوديك لها على الخرائط.','Check your ticket. Tap Aramco Stadium in WeBook for directions to your gate.')},
+ {q:T('وش في يدك؟ 🍔','What’s that in your hand? 🍔'),a:T('أرجّعه السيارة، فيه مطاعم في الدور ٢','Take it back to the car and eat on Level 2'),w:[T('أدسّه في الجيب','Slip it into my pocket'),T('أقول إنه دواء','Say it’s medicine')],why:T('الأكل والشرب من برا ما يدخل. المطاعم في ممرات الدور ٢.','Leave outside food and drinks behind. You’ll find restaurants on Level 2.')},
+ {q:T('تفتيش الشنطة!','Time for a bag check!'),a:T('أفتحها، ثواني وأدخل','Open it and let security take a look'),w:[T('لا، هذي خصوصيتي','Refuse. It’s private.'),T('أقول: أنا أعرف المدير','Tell them I know the manager')],why:T('الكل يمر بالتفتيش. بدون تفتيش ما فيه دخول.','Everyone goes through security. You need to open your bag to enter.')},
+ {q:T('شنطتك كبيرة!','Your bag is too big!'),a:T('أرجّعها السيارة','Take it back to the car'),w:[T('أخليها عند الموظف لين أطلع','Ask the staff to hold it for me'),T('أدخل وأنا شايلها فوق راسي','Balance it on my head and walk in')],why:T('المسموح لين مقاس A4، والموظفين ما يمسكون أغراض.','Bags must be A4 size or smaller. Staff can’t store your belongings.')},
+ {q:T('وين بتوقف سيارتك؟','Where will you park?'),a:T('عند بوابة الموقف اللي تناسب قسمي','At the parking gate for my section'),w:[T('أقرب مكان للملعب، حتى لو على الرصيف','On the pavement by the stadium'),T('موقف كبار الزوار، أحد ما بينتبه','In VIP parking. Who’ll notice?')],why:T('كل مجموعة أقسام لها بوابة موقف. شوف قسمك في التذكرة.','Your section determines your parking gate. Check your ticket.')},
+ {q:T('معك علم بعصا؟','Bringing a flag on a pole?'),a:T('أرجّعه السيارة','Take it back to the car'),w:[T('أكسر العصا وأدخل العلم','Break the pole and keep the flag'),T('أخبيه في الكم','Hide it up my sleeve')],why:T('الأعلام والعصي ما تدخل. ترجّعها السيارة ونستقبلك من جديد.','Flags and poles aren’t allowed. Leave both in the car and come back.')}
 ];
-const LV=[
- {id:'l1',scene:'road',name:'الطريق',kick:'المرحلة ١ من ٤',body:'الملعب يبان من بعيد.. ٤٧٬٤٩٠ مقعد، والشرقية كلها رايحة نفس المكان. تفادَ الزحمة واتّبع الطريق لين توصل مواقف الملعب.',how:'اضغط يمين أو يسار، أو اسحب عشان تغيّر المسار.',done:()=>'وصلت مواقف الملعب',info:()=>['كل قسم في الملعب له <b>بوابة موقف</b> خاصة فيه، وبتعرف بوابتك في المرحلة الجاية.','جاي بتاكسي؟ منطقة سيارات الأجرة عند <b>المنحدر الشرقي</b>.','واطلع بدري. ما أحد يحب يدخل مع صافرة البداية.']},
- {id:'l2',scene:'park',name:'المواقف',kick:'المرحلة ٢ من ٤',body:()=>`تذكرتك في <b>قسم ${G.block}</b>، وكل مجموعة أقسام لها بوابة موقف. دورها في الجدول، وادخل منها.`,extra:()=>ptab(G.gate),how:'احفظ رقم بوابتك، وغيّر المسار يمين ويسار.',done:()=>'صفّيت عند بوابة '+G.gate,info:()=>[`قسم ${G.block} ← <b>بوابة الموقف ${G.gate}</b>.`,'بوابة الموقف تعتمد على قسمك في التذكرة.','في تذكرتك على <b>WeBook</b>، اضغط «ملعب أرامكو» تحت «مكان»، ويوديك لبوابتك على الخرائط مباشرة.','من الموقف تمشي على <b>المنحدرات</b> لين توصل الملعب.','صوّر رقم البوابة. بتشكرنا وإنت طالع.']},
- {id:'l3',scene:'gate',name:'البوابة',kick:'المرحلة ٣ من ٤',body:'الأغراض طايحة عليك. التقط المسموح بشنطتك، وخلّ الممنوع يطيح. تحتاج ٦ أغراض مسموحة.',how:'اسحب الشنطة يمين ويسار.',done:()=>'عدّيت التفتيش',info:()=>['الشنط لين مقاس <b>A4</b>، وتنفتح للفحص. بدون فحص ما فيه دخول.','الأكل والشرب من برا يبقى برا، والمطاعم في <b>ممرات الدور ٢</b>.','مسموح: الدواء بوصفة، كلاب المساعدة، وأغطية الوجه الطبية والدينية.','الممنوع يرجع السيارة، والموظفين ما يمسكون أغراض.']},
- {id:'boss',scene:'boss',name:'وحش الطابور',kick:'الزعيم الأخير',body:'وصلت البوابة، بس الطابور ما راح يخليك تعدّي بسهولة. يهاجمك بأسئلة، جاوب صح وبسرعة.',how:'كل جواب صح ضربة، وكل غلط ينقص قلب.'}
+LV=[
+ {id:'l1',scene:'road',name:T('الطريق','The Road'),kick:T('المرحلة ١ من ٤','Level 1 of 4'),body:T('الملعب يبان من بعيد.. ٤٧٬٤٩٠ مقعد، والشرقية كلها رايحة نفس المكان. تفادَ الزحمة واتّبع الطريق لين توصل مواقف الملعب.','You can see the stadium ahead. With 47,490 seats, it feels like the whole Eastern Province is on the road. Dodge traffic and reach the car park.'),how:T('اضغط يمين أو يسار، أو اسحب عشان تغيّر المسار.','Tap either side or swipe to change lanes.'),done:()=>T('وصلت مواقف الملعب','You made it to the car park!'),info:()=>[T('كل قسم في الملعب له <b>بوابة موقف</b> خاصة فيه، وبتعرف بوابتك في المرحلة الجاية.','Each section has a <b>parking gate</b>. Find yours in the next level.'),T('جاي بتاكسي؟ منطقة سيارات الأجرة عند <b>المنحدر الشرقي</b>.','Taking a taxi? Head to the taxi zone by the <b>east ramp</b>.'),T('واطلع بدري. ما أحد يحب يدخل مع صافرة البداية.','Leave early so you’re in your seat before kickoff.')]},
+ {id:'l2',scene:'park',name:T('المواقف','Parking'),kick:T('المرحلة ٢ من ٤','Level 2 of 4'),body:()=>T(`تذكرتك في <b>قسم ${G.block}</b>، وكل مجموعة أقسام لها بوابة موقف. دورها في الجدول، وادخل منها.`,`You’re in <b>Section ${G.block}</b>. Find your parking gate in the table, then drive through it.`),extra:()=>ptab(G.gate),how:T('احفظ رقم بوابتك، وغيّر المسار يمين ويسار.','Remember your gate and switch lanes to reach it.'),done:()=>T('صفّيت عند بوابة ','Parked at P')+G.gate,info:()=>[T(`قسم ${G.block} ← <b>بوابة الموقف ${G.gate}</b>.`,`Section ${G.block} → <b>Parking gate P${G.gate}</b>.`),T('بوابة الموقف تعتمد على قسمك في التذكرة.','Your ticket section determines your parking gate.'),T('في تذكرتك على <b>WeBook</b>، اضغط «ملعب أرامكو» تحت «مكان»، ويوديك لبوابتك على الخرائط مباشرة.','On your <b>WeBook</b> ticket, tap “Aramco Stadium” under “Venue” for directions to your gate.'),T('من الموقف تمشي على <b>المنحدرات</b> لين توصل الملعب.','Follow the <b>ramps</b> from the car park to the stadium.'),T('صوّر رقم البوابة. بتشكرنا وإنت طالع.','Snap a photo of your gate number. You’ll thank yourself after the match.')]},
+ {id:'l3',scene:'gate',name:T('البوابة','Security'),kick:T('المرحلة ٣ من ٤','Level 3 of 4'),body:T('الأغراض طايحة عليك. التقط المسموح بشنطتك، وخلّ الممنوع يطيح. تحتاج ٦ أغراض مسموحة.','Catch 6 allowed items in your bag. Let the banned ones fall past you.'),how:T('اسحب الشنطة يمين ويسار.','Drag the bag left and right.'),done:()=>T('عدّيت التفتيش','You cleared security!'),info:()=>[T('الشنط لين مقاس <b>A4</b>، وتنفتح للفحص. بدون فحص ما فيه دخول.','Bags must be <b>A4 size or smaller</b>. Open yours for inspection to enter.'),T('الأكل والشرب من برا يبقى برا، والمطاعم في <b>ممرات الدور ٢</b>.','Leave outside food and drinks behind. Find restaurants on the <b>Level 2 concourse</b>.'),T('مسموح: الدواء بوصفة، كلاب المساعدة، وأغطية الوجه الطبية والدينية.','Prescription medicine, assistance dogs and medical or religious face coverings are allowed.'),T('الممنوع يرجع السيارة، والموظفين ما يمسكون أغراض.','Take banned items back to your car. Staff can’t store them.')]},
+ {id:'boss',scene:'boss',name:T('وحش الطابور','Queue Monster'),kick:T('الزعيم الأخير','Final boss'),body:T('وصلت البوابة، بس الطابور ما راح يخليك تعدّي بسهولة. يهاجمك بأسئلة، جاوب صح وبسرعة.','You’re at the gate, but the Queue Monster stands in your way. Answer four questions correctly to get past it.'),how:T('كل جواب صح ضربة، وكل غلط ينقص قلب.','Each correct answer lands a hit. A wrong answer costs a heart.')}
 ];
-const PG=[[1,'<bdi>301–311</bdi>، صالة كبار الشخصيات','https://maps.app.goo.gl/SW6zBRMz4qC18xgx5'],[2,'<bdi>201–204</bdi>، <bdi>240</bdi>','https://maps.app.goo.gl/XNcLjkxBdgSep9j9A'],[3,'<bdi>205–215</bdi>، <bdi>231–239</bdi>','https://maps.app.goo.gl/ds9Y2hEQEpjjj8nm7'],[6,'<bdi>216–230</bdi>','https://maps.app.goo.gl/B8rCFkWkaqaF6Uu1A'],[8,'<bdi>312–337</bdi>','https://maps.app.goo.gl/atJqzcQ6NQGgg99B7']];
+PG=[[1,T('<bdi>301–311</bdi>، صالة كبار الشخصيات','<bdi>301–311</bdi>, VIP Lounge'),'https://maps.app.goo.gl/SW6zBRMz4qC18xgx5'],[2,T('<bdi>201–204</bdi>، <bdi>240</bdi>','<bdi>201–204</bdi>, <bdi>240</bdi>'),'https://maps.app.goo.gl/XNcLjkxBdgSep9j9A'],[3,T('<bdi>205–215</bdi>، <bdi>231–239</bdi>','<bdi>205–215</bdi>, <bdi>231–239</bdi>'),'https://maps.app.goo.gl/ds9Y2hEQEpjjj8nm7'],[6,'<bdi>216–230</bdi>','https://maps.app.goo.gl/B8rCFkWkaqaF6Uu1A'],[8,'<bdi>312–337</bdi>','https://maps.app.goo.gl/atJqzcQ6NQGgg99B7']];
+
+
+
+GUIDE=[
+ [T('الوصول','Getting here'),'gates'],
+ [T('التذكرة والبوابة','Tickets and gates'),[T('بوابتك وقسمك ووقت فتح البوابات مكتوبة في التذكرة.','Your ticket shows your gate, section and gate opening time.'),T('افتح <b>WeBook ← الحجوزات ← التذكرة</b>، وطلّع رمز QR المباشر.','Open <b>WeBook → Bookings → Ticket</b> to show your live QR code.'),T('فريق التذاكر قدام البوابات الدوّارة.','The ticket team can help at the turnstiles.')]],
+ [T('التفتيش','Security checks'),[T('الكل يمر بالتفتيش، وكل شنطة تنفحص.','Everyone goes through security. Staff check every bag.'),T('الشنط لين مقاس <b>A4</b>.','Bring a bag no larger than <b>A4</b>.'),T('الأكل والشرب من برا ما يدخل، والمطاعم في الدور ٢.','Outside food and drinks aren’t allowed. Restaurants are on Level 2.'),T('مسموح: الدواء بوصفة أو خطاب طبيب، كلاب المساعدة، أغطية الوجه الطبية والدينية.','You can bring medicine with a prescription or doctor’s letter, assistance dogs, and medical or religious face coverings.')]],
+ [T('الممنوعات','Prohibited items'),null],
+ [T('وإذا احتجت شي','Need help?'),[T('المفقودات: مركز الأمن، الدور الأرضي 00.','For lost and found, visit the security centre on the ground floor (00).'),T('دورات المياه والمصليات والمطاعم والإسعافات في ممرات الدور ٢.','The Level 2 concourse has toilets, prayer rooms, restaurants and first aid.')]]
+];
+BANLIST=[T('أسلحة','Weapons'),T('ألعاب نارية وشعلات ودخان','Fireworks, flares and smoke devices'),T('مخدرات وأدواتها','Illegal drugs and paraphernalia'),T('أقلام ليزر','Laser pointers'),T('شموع وفوانيس','Candles and lanterns'),T('أبواق ومكبرات صوت','Horns and megaphones'),T('صفارات','Whistles'),T('طبول','Drums'),T('أعلام وعصي','Flags and poles'),T('شماسي كبيرة','Large umbrellas'),T('عصا سيلفي','Selfie sticks'),T('قوارير زجاج','Glass bottles'),T('أكل وشرب','Outside food and drinks'),T('شنط أكبر من A4','Bags larger than A4'),T('كراسي قابلة للطي','Folding chairs'),T('حيوانات (إلا كلاب المساعدة)','Animals other than assistance dogs'),T('أدوية بدون وصفة','Medicine without a prescription'),T('كاميرات احترافية','Professional cameras'),T('درون','Drones'),T('بخاخات صبغ','Spray paint'),T('سترات عاكسة','Reflective vests'),T('أغطية وجه (إلا الطبية والدينية)','Face coverings except for medical or religious purposes'),T('أي شي خطر','Other dangerous items')];
+CRASH=[T('شوي شوي! الملعب ما راح يطير','Easy! The stadium isn’t going anywhere.'),T('انتبه للطريق 😬','Eyes on the road 😬'),T('خفّف، الكورة ما بدت','Slow down. There’s still time!'),T('الصبر.. توصل','Take it easy. You’ll get there.')]; 
+ $('#lvl').textContent=LV[0].name;
+}
+setLanguage(initialLanguage());
 const GATES=PG.map(p=>p[0]);
 function gateFor(b){if(b>=301&&b<=311)return 1;if(b>=312&&b<=337)return 8;if((b>=201&&b<=204)||b===240)return 2;if((b>=205&&b<=215)||(b>=231&&b<=239))return 3;if(b>=216&&b<=230)return 6;return null}
-const ptab=(me,links)=>`<div class="ptab">${PG.map(([g,b,u])=>links?`<a href="${u}" target="_blank" rel="noopener" data-g="${g}"><b>P${g}</b><span>${b}</span><i>الخريطة ↗</i></a>`:`<div class="${g===me?'me':''}"><b>P${g}</b><span>${b}</span></div>`).join('')}</div>`;
-const GUIDE=[
- ['الوصول','gates'],
- ['التذكرة والبوابة',['بوابتك وقسمك ووقت فتح البوابات مكتوبة في التذكرة.','افتح <b>WeBook ← الحجوزات ← التذكرة</b>، وطلّع رمز QR المباشر.','فريق التذاكر قدام البوابات الدوّارة.']],
- ['التفتيش',['الكل يمر بالتفتيش، وكل شنطة تنفحص.','الشنط لين مقاس <b>A4</b>.','الأكل والشرب من برا ما يدخل، والمطاعم في الدور ٢.','مسموح: الدواء بوصفة أو خطاب طبيب، كلاب المساعدة، أغطية الوجه الطبية والدينية.']],
- ['الممنوعات',null],
- ['وإذا احتجت شي',['المفقودات: مركز الأمن، الدور الأرضي 00.','دورات المياه والمصليات والمطاعم والإسعافات في ممرات الدور ٢.']]
-];
-const BANLIST=['أسلحة','ألعاب نارية وشعلات ودخان','مخدرات وأدواتها','أقلام ليزر','شموع وفوانيس','أبواق ومكبرات صوت','صفارات','طبول','أعلام وعصي','شماسي كبيرة','عصا سيلفي','قوارير زجاج','أكل وشرب','شنط أكبر من A4','كراسي قابلة للطي','حيوانات (إلا كلاب المساعدة)','أدوية بدون وصفة','كاميرات احترافية','درون','بخاخات صبغ','سترات عاكسة','أغطية وجه (إلا الطبية والدينية)','أي شي خطر'];
+const ptab=(me,links)=>`<div class="ptab">${PG.map(([g,b,u])=>links?`<a href="${u}" target="_blank" rel="noopener" data-g="${g}"><b>P${g}</b><span>${b}</span><i>${T('الخريطة ↗','Map ↗')}</i></a>`:`<div class="${g===me?'me':''}"><b>P${g}</b><span>${b}</span></div>`).join('')}</div>`;
 
 /* ---------- state ---------- */
 const G={state:'title',scene:'road',level:0,hearts:3,retries:0,time:0,scroll:0,lot:null,lotOk:false,inv:0,shake:0};
@@ -321,7 +381,7 @@ const PLAY=new Set(['l1','l2','l3','boss']);
 const keys={};
 
 /* ---------- UI helpers ---------- */
-const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const HEART=on=>`<svg viewBox="0 0 13 11" shape-rendering="crispEdges" class="ht${on?'':' off'}"><path d="M1 1h1V0h3v1h1v1h1V1h1V0h3v1h1v1h1v3h-1v1h-1v1h-1v1H9v1H8v1H7v1H6v-1H5V9H4V8H3V7H2V6H1V5H0V2h1z"/>${on?'<path fill="#ffbdae" d="M2 2h3v1H3v1H2z"/><path fill="#c32257" d="M11 3h1v2h-1v1h-1V5h1z"/>':''}</svg>`;
@@ -331,7 +391,7 @@ function toast(msg,kind=''){const t=$('#toast');t.textContent=msg;t.className='o
 const progressBar=$('#prog i'),timerBar=$('.qt i');
 let shownProgress=-1;
 function prog(p){G.p=Math.min(1,Math.max(0,p))}
-function chip(on){const c=$('#chip');c.textContent=on?'قسم '+G.block+(G.my&&G.my.r?' · صف '+G.my.r:'')+(G.my&&G.my.n?' · مقعد '+G.my.n:''):'';c.className=on?'on':''}
+function chip(on){const c=$('#chip');c.textContent=on?T('قسم ','Section ')+G.block+(G.my&&G.my.r?T(' · صف ',' · Row ')+G.my.r:'')+(G.my&&G.my.n?T(' · مقعد ',' · Seat ')+G.my.n:''):'';c.className=on?'on':''}
 function show(html,mid){touch=null;clearTimeout(tT);$('#toast').className='';ov.innerHTML='<div class="card">'+html+'</div>';ov.className='on'+(mid?' mid':'')+(html.includes('class="hero"')?' home':'');const b=ov.querySelector('button');if(b)setTimeout(()=>b.focus({preventScroll:true}),50)}
 function hide(){ov.className='';resetInput()}
 function hud(on,progOn){$('#hud').classList.toggle('off',!on);$('#prog').classList.toggle('off',!progOn)}
@@ -339,48 +399,50 @@ const fmt=s=>{s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(
 
 /* ---------- flow ---------- */
 function titleScreen(){G.state='title';G.scene='title';G.level=0;G.p=0;L={objs:[],px:LANES[1],lane:1};hud(false,false);chip(false);quiz.className='';
- show(`<div class="hero"><h1>كيف أوصل الملعب؟</h1><p>الطريق للملعب في ٤ مراحل، وكل مرحلة تعلّمك شي بتحتاجه يوم المباراة.</p><button class="play" data-act="ticket" aria-label="ابدأ اللعب">ابدأ اللعب</button><button class="audio" data-act="audio" aria-label="تبديل الصوت" aria-pressed="true">الصوت</button></div>`)}
+ show(`<div class="hero"><h1>${T('كيف أوصل الملعب؟','Road to the Stadium')}</h1><p>${T('الطريق للملعب في ٤ مراحل، وكل مرحلة تعلّمك شي بتحتاجه يوم المباراة.','Four levels to the stadium. Pick up matchday tips along the way.')}</p><button class="play" data-act="ticket" aria-label="${T('ابدأ اللعب','Start game')}">${T('ابدأ اللعب','Start game')}</button><button class="audio" data-act="audio" aria-label="${T('تبديل الصوت','Toggle sound')}" aria-pressed="${!muted}">${T('الصوت','Sound')}</button><button type="button" class="lang" data-act="language" dir="auto" lang="${en?'ar':'en'}">${en?'عربي':'English'}</button></div>`)}
 const routeTiles=[];
 function route(n){
  if(!routeTiles.length)for(const asset of [PCAR,PARK,BAGS,MONSTER])routeTiles.push(asset.toDataURL());
  return '<div class="route" aria-hidden="true">'+routeTiles.map((t,i)=>(i?'<i class="'+(i<=n?'on':'')+'"></i>':'')+'<img alt="" class="'+(i===n?'now':i<n?'on':'')+'" src="'+t+'">').join('')+'</div>'
 }
 function badge(art){return '<img class="badge-art" alt="" src="'+art.toDataURL()+'">'}
-function ticket(){started=true;stage.classList.add('playing');playTheme();G.scene='ticket';show(`${badge(TICKET)}<p class="kick">قبل لا نطلع</p><h2>وش في تذكرتك؟</h2><p>اكتب تفاصيل تذكرتك من WeBook، ونوريك طريقك أنت بالضبط.</p><div class="tk"><label>القسم<input id="tkS" inputmode="numeric" maxlength="3" placeholder="212" autocomplete="off"></label><label>الصف<input id="tkR" inputmode="numeric" maxlength="3" placeholder="–" autocomplete="off"></label><label>المقعد<input id="tkN" inputmode="numeric" maxlength="3" placeholder="–" autocomplete="off"></label></div><p id="tkr"></p><div class="note"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>في تذكرتك على WeBook، اضغط «ملعب أرامكو» تحت «مكان»، ويوديك لبوابتك على الخرائط مباشرة.</span></div><button class="btn" data-act="tkgo">يلا نطلع</button><button class="btn alt" data-act="tkskip">ما عندي تذكرة، العب بقسم عشوائي</button>`,1)}
+function ticket(){started=true;$('#mute').disabled=false;stage.classList.add('playing');playTheme();G.scene='ticket';show(`${badge(TICKET)}<p class="kick">${T('قبل لا نطلع','Before you go')}</p><h2>${T('وش في تذكرتك؟','Got your ticket?')}</h2><p>${T('اكتب تفاصيل تذكرتك من WeBook، ونوريك طريقك أنت بالضبط.','Enter your WeBook ticket details to find your route.')}</p><div class="tk"><label>${T('القسم','Section')}<input id="tkS" inputmode="numeric" maxlength="3" placeholder="212" autocomplete="off"></label><label>${T('الصف','Row')}<input id="tkR" inputmode="numeric" maxlength="3" placeholder="–" autocomplete="off"></label><label>${T('المقعد','Seat')}<input id="tkN" inputmode="numeric" maxlength="3" placeholder="–" autocomplete="off"></label></div><p id="tkr"></p><div class="note"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>${T('في تذكرتك على WeBook، اضغط «ملعب أرامكو» تحت «مكان»، ويوديك لبوابتك على الخرائط مباشرة.','On your WeBook ticket, tap “Aramco Stadium” under “Venue” for directions to your gate.')}</span></div><button class="btn" data-act="tkgo">${T('يلا نطلع','Let’s go')}</button><button class="btn alt" data-act="tkskip">${T('ما عندي تذكرة، العب بقسم عشوائي','No ticket? Play with a random section')}</button>`,1)}
 function tkCheck(){const v=($('#tkS')||{}).value||'',n=parseInt(v,10),g=gateFor(n),r=$('#tkr');if(!r)return null;r.className='';
- if(!v){r.textContent='';return null}if(g){r.textContent=`قسم ${n} ← بوابة الموقف ${g}`;return g}
- r.className='bad';r.textContent=(n>=401&&n<=440)?'أقسام الدور ٤٠٠: بوابة موقفها بتنضاف قريب. العب الحين بقسم عشوائي.':(v.length<3?'':'ما لقينا هالقسم. شوف الرقم تحت «القسم» في تذكرتك.');return null}
+ if(!v){r.textContent='';return null}if(g){r.textContent=T(`قسم ${n} ← بوابة الموقف ${g}`,`Section ${n} → Parking gate P${g}`);return g}
+ r.className='bad';r.textContent=(n>=401&&n<=440)?T('أقسام الدور ٤٠٠: بوابة موقفها بتنضاف قريب. العب الحين بقسم عشوائي.','Parking gates for the 400s are coming soon. Try a random section for now.'):(v.length<3?'':T('ما لقينا هالقسم. شوف الرقم تحت «القسم» في تذكرتك.','Section not found. Check the section number on your ticket.'));return null}
 function reset(){G.block=null;Object.assign(G,{level:0,hearts:3,retries:0,time:0,lot:null,lotOk:false,inv:0,p:0});hearts();intro()}
 function intro(){const lv=LV[G.level];G.state='card';G.scene=lv.scene;$('#lvl').textContent=lv.name;$('#lvl').dataset.round='0'+(G.level+1);hud(true,lv.id!=='boss');prog(0);START[lv.id]();chip(lv.id==='l2');
  const v=x=>typeof x==='function'?x():(x||'');
- show(`${route(G.level)}<p class="kick ar">${lv.kick}</p><h2>${lv.name}</h2><p>${v(lv.body)}</p>${v(lv.extra)}<div class="how">${lv.how}</div><button class="btn" data-act="go">ابدأ</button>`)}
+ show(`${route(G.level)}<p class="kick ar">${lv.kick}</p><h2>${lv.name}</h2><p>${v(lv.body)}</p>${v(lv.extra)}<div class="how">${lv.how}</div><button class="btn" data-act="go">${T('ابدأ','Start')}</button>`)}
 function go(){const lv=LV[G.level];hide();G.state=lv.id;if(lv.id==='boss')showQ()}
 function finishLevel(){const lv=LV[G.level];G.state='card';sfx.win();
- show(`${route(G.level+1)}<p class="kick ar">تمّت ✓</p><h2>${lv.done()}</h2><ul>${lv.info().map(x=>'<li>'+x+'</li>').join('')}</ul><button class="btn" data-act="next">كمّل</button>`)}
+ show(`${route(G.level+1)}<p class="kick ar">${T('تمّت ✓','Level clear ✓')}</p><h2>${lv.done()}</h2><ul>${lv.info().map(x=>'<li>'+x+'</li>').join('')}</ul><button class="btn" data-act="next">${T('كمّل','Continue')}</button>`)}
 function gameOver(){G.state='card';quiz.className='';
- show(`${badge(MONSTER)}<p class="kick ar">خلصت القلوب</p><h2>رجعت البيت</h2><p>ولا يهمك، نعيد المرحلة من أولها.</p><button class="btn" data-act="retry">حاول مرة ثانية</button>`,1)}
+ show(`${badge(MONSTER)}<p class="kick ar">${T('خلصت القلوب','Out of hearts')}</p><h2>${T('رجعت البيت','Back home!')}</h2><p>${T('ولا يهمك، نعيد المرحلة من أولها.','No worries. Give this level another go.')}</p><button class="btn" data-act="retry">${T('حاول مرة ثانية','Try again')}</button>`,1)}
 function retry(){prog(0);G.hearts=3;G.retries++;G.inv=0;hearts();const lv=LV[G.level];START[lv.id]();hide();G.state=lv.id;if(lv.id==='boss')showQ()}
 function arrived(){G.state='card';G.scene='arrive';G.arT=performance.now()/1000;quiz.className='';hud(false,false);chip(false);sfx.win();
  if(G.lot){const opts=shuffle([G.lot,...shuffle(GATES.filter(g=>g!==G.lot)).slice(0,2)]);
-  show(`${badge(PARK)}<p class="kick ar">وصلت الملعب</p><h2>سؤال أخير</h2><p>قبل لا تدخل.. عند أي بوابة موقف صفّيت سيارتك؟</p><div class="row3">${opts.map(l=>`<button class="btn" data-act="lot" data-v="${l}">P${l}</button>`).join('')}</div>`)}
+  show(`${badge(PARK)}<p class="kick ar">${T('وصلت الملعب','You made it!')}</p><h2>${T('سؤال أخير','One last question')}</h2><p>${T('قبل لا تدخل.. عند أي بوابة موقف صفّيت سيارتك؟','Which parking gate did you use?')}</p><div class="row3">${opts.map(l=>`<button class="btn" data-act="lot" data-v="${l}">P${l}</button>`).join('')}</div>`)}
  else result('')}
 function result(line){const hs=G.retries?0:G.hearts,sc=hs+(G.lotOk?1:0);
- const rank=sc>=4?'أسطورة المدرج':sc===3?'مشجع درجة أولى':sc===2?'وصلت بالتمام':'وصلت مع صافرة البداية';G.rank=rank;
- show(`${route(4)}${badge(TROPHY)}${line?'<p>'+line+'</p>':''}<p class="kick ar">نتيجتك</p><div class="rank">${rank}</div><div class="stats"><div><b>${fmt(G.time)}</b><span>الوقت</span></div><div><b>${hs}/3</b><span>القلوب</span></div><div><b>${G.lot?(G.lotOk?'✓':'✗'):'-'}</b><span>الموقف</span></div></div><p>جرّب توصل أسرع، وتحدّى خويّك.</p><button class="btn" data-act="share" id="shareBtn">شارك نتيجتك</button><button class="btn alt" data-act="guide">الدليل كامل في شاشة وحدة</button><button class="btn alt" data-act="again">العب مرة ثانية</button>`)}
-function guide(){show(`<p class="kick ar">يوم المباراة</p><h2>الدليل كامل</h2>${GUIDE.map(([h,l])=>`<div class="gh">${h}</div>`+(l==='gates'?`<label class="look">وين أصفّ؟ اكتب رقم قسمك من التذكرة<input id="blk" inputmode="numeric" maxlength="3" placeholder="212" autocomplete="off"></label><p id="blkr"></p>${ptab(0,1)}<ul><li>في تذكرتك على <b>WeBook</b>، اضغط «ملعب أرامكو» تحت «مكان»، ويوديك لبوابتك على الخرائط مباشرة.</li><li>من الموقف تمشي على المنحدرات لين الملعب.</li><li>جاي بتاكسي؟ منطقة سيارات الأجرة عند المنحدر الشرقي.</li><li>صوّر رقم بوابة الموقف.</li></ul>`:l?`<ul>${l.map(x=>'<li>'+x+'</li>').join('')}</ul>`:`<div class="chips">${BANLIST.map(x=>'<span>'+x+'</span>').join('')}</div>`)).join('')}<button class="btn" data-act="back">رجوع</button>`,1)}
+ const rank=sc>=4?T('أسطورة المدرج','Stadium Legend'):sc===3?T('مشجع درجة أولى','Superfan'):sc===2?T('وصلت بالتمام','Right on Time'):T('وصلت مع صافرة البداية','Just in Time for Kickoff');G.rank=rank;
+ show(`${route(4)}${badge(TROPHY)}${line?'<p>'+line+'</p>':''}<p class="kick ar">${T('نتيجتك','Your result')}</p><div class="rank">${rank}</div><div class="stats"><div><b>${fmt(G.time)}</b><span>${T('الوقت','Time')}</span></div><div><b>${hs}/3</b><span>${T('القلوب','Hearts')}</span></div><div><b>${G.lot?(G.lotOk?'✓':'✗'):'-'}</b><span>${T('الموقف','Parking')}</span></div></div><p>${T('جرّب توصل أسرع، وتحدّى خويّك.','Think you can get here faster? Challenge a friend.')}</p><button class="btn" data-act="share" id="shareBtn">${T('شارك نتيجتك','Share your result')}</button><button class="btn alt" data-act="guide">${T('الدليل كامل في شاشة وحدة','Matchday guide')}</button><button class="btn alt" data-act="again">${T('العب مرة ثانية','Play again')}</button>`)}
+function guide(){show(`<p class="kick ar">${T('يوم المباراة','Matchday')}</p><h2>${T('الدليل كامل','Stadium guide')}</h2>${GUIDE.map(([h,l])=>`<div class="gh">${h}</div>`+(l==='gates'?`<label class="look">${T('وين أصفّ؟ اكتب رقم قسمك من التذكرة','Enter your section to find your parking gate')}<input id="blk" inputmode="numeric" maxlength="3" placeholder="212" autocomplete="off"></label><p id="blkr"></p>${ptab(0,1)}<ul><li>${T('في تذكرتك على ','On your ')}<b>WeBook</b>${T('، اضغط «ملعب أرامكو» تحت «مكان»، ويوديك لبوابتك على الخرائط مباشرة.',' ticket, tap “Aramco Stadium” under “Venue” for directions to your gate.')}</li><li>${T('من الموقف تمشي على المنحدرات لين الملعب.','Follow the ramps from the car park to the stadium.')}</li><li>${T('جاي بتاكسي؟ منطقة سيارات الأجرة عند المنحدر الشرقي.','Taking a taxi? Head to the taxi zone by the east ramp.')}</li><li>${T('صوّر رقم بوابة الموقف.','Snap a photo of your parking gate number.')}</li></ul>`:l?`<ul>${l.map(x=>'<li>'+x+'</li>').join('')}</ul>`:`<div class="chips">${BANLIST.map(x=>'<span>'+x+'</span>').join('')}</div>`)).join('')}<button class="btn" data-act="back">${T('رجوع','Back')}</button>`,1)}
 ov.addEventListener('input',e=>{if(e.target.id==='tkS'){tkCheck();return}if(e.target.id!=='blk')return;const n=parseInt(e.target.value,10),r=$('#blkr'),g=gateFor(n);
  ov.querySelectorAll('.ptab a').forEach(a=>a.classList.toggle('me',+a.dataset.g===g));
- r.textContent=!e.target.value?'':g?`قسم ${n} ← بوابة الموقف ${g}`:(n>=401&&n<=440)?'أقسام الدور ٤٠٠: بنضيف بواباتها قريب.':(String(n).length<3?'':'تأكد من رقم القسم في تذكرتك.')});
-async function share(){const txt=`وصلت ملعب أرامكو في ${fmt(G.time)} 🏟️ وطلعت «${G.rank}». جرّب توصل أسرع منّي! #ملعب_أرامكو`,b=$('#shareBtn');
+ r.textContent=!e.target.value?'':g?T(`قسم ${n} ← بوابة الموقف ${g}`,`Section ${n} → Parking gate P${g}`):(n>=401&&n<=440)?T('أقسام الدور ٤٠٠: بنضيف بواباتها قريب.','Parking gates for the 400s are coming soon.'):(String(n).length<3?'':T('تأكد من رقم القسم في تذكرتك.','Check the section number on your ticket.'))});
+async function share(){const txt=T(`وصلت ملعب أرامكو في ${fmt(G.time)} 🏟️ وطلعت «${G.rank}». جرّب توصل أسرع منّي! #ملعب_أرامكو`,`I made it to Aramco Stadium in ${fmt(G.time)} 🏟️ My rank is ${G.rank}. Can you beat my time? #AramcoStadium`),b=$('#shareBtn');
  try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){}
- try{await navigator.clipboard.writeText(txt);b.textContent='انسخت النتيجة ✓'}catch(e){b.textContent='ما قدرنا ننسخ، صوّر الشاشة 📸'}}
-ov.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;e.stopPropagation();sfx.click();const a=b.dataset.act;
- if(a==='audio'){$('#mute').onclick(e);b.setAttribute('aria-pressed',String(!muted))}else if(a==='ticket')ticket();else if(a==='tkgo'){if(tkCheck()){G.my={s:+$('#tkS').value,r:$('#tkR').value.trim(),n:$('#tkN').value.trim()};reset()}else{const r=$('#tkr');if(!r.textContent){r.className='bad';r.textContent='اكتب رقم القسم، أو العب بقسم عشوائي.'}$('#tkS').focus()}}else if(a==='tkskip'){G.my=null;reset()}else if(a==='start')reset();else if(a==='go')go();else if(a==='next'){G.level++;intro()}else if(a==='retry')retry();
- else if(a==='lot'){G.lotOk=+b.dataset.v===G.lot;result(G.lotOk?'صح! ذاكرتك قوية.. زي أرضيتنا 😄':`لا، كانت بوابة ${G.lot}. عشان كذا نقول صوّر رقم البوابة 😄`)}
+ try{await navigator.clipboard.writeText(txt);b.textContent=T('انسخت النتيجة ✓','Result copied ✓')}catch(e){b.textContent=T('ما قدرنا ننسخ، صوّر الشاشة 📸','Couldn’t copy. Take a screenshot 📸')}}
+ov.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;e.stopPropagation();const a=b.dataset.act;
+ if(a==='language'){setLanguage(en?'ar':'en',true);titleScreen();draw();return}
+ sfx.click();
+ if(a==='audio'){$('#mute').onclick(e);b.setAttribute('aria-pressed',String(!muted))}else if(a==='ticket')ticket();else if(a==='tkgo'){if(tkCheck()){G.my={s:+$('#tkS').value,r:$('#tkR').value.trim(),n:$('#tkN').value.trim()};reset()}else{const r=$('#tkr');if(!r.textContent){r.className='bad';r.textContent=T('اكتب رقم القسم، أو العب بقسم عشوائي.','Enter a section number or play with a random one.')}$('#tkS').focus()}}else if(a==='tkskip'){G.my=null;reset()}else if(a==='start')reset();else if(a==='go')go();else if(a==='next'){G.level++;intro()}else if(a==='retry')retry();
+ else if(a==='lot'){G.lotOk=+b.dataset.v===G.lot;result(G.lotOk?T('صح! ذاكرتك قوية.. زي أرضيتنا 😄','Correct! Your memory is in top form 😄'):T(`لا، كانت بوابة ${G.lot}. عشان كذا نقول صوّر رقم البوابة 😄`,`It was P${G.lot}. That’s why we said to take a photo 😄`))}
  else if(a==='share')share();else if(a==='guide'){G.back=ov.innerHTML;guide()}else if(a==='back'){ov.innerHTML=G.back}else if(a==='again')reset()});
 
 function loseHeart(msg){G.hearts--;hearts();G.inv=1.4;G.shake=.24;sfx.bad();if(msg)toast(msg,'bad');}
-const CRASH=['شوي شوي! الملعب ما راح يطير','انتبه للطريق 😬','خفّف، الكورة ما بدت','الصبر.. توصل'];
+
 
 /* ---------- level 1: road ---------- */
 const START={
@@ -390,7 +452,7 @@ const START={
  boss(){L={hp:4,max:4,t:0,qs:shuffle(QS.slice()),qi:0,hitT:0,dead:0,qt:0,answering:false}}
 };
 function spawnCar(){let lane=Math.floor(Math.random()*3);if(lane===L.lastLane&&Math.random()<.6)lane=(lane+1+Math.floor(Math.random()*2))%3;L.lastLane=lane;const r=Math.random();let o;
- if(L.t>3&&r<.2){o={k:'def',w:18,h:26,v:14,sw:1};if(!L.defShown){L.defShown=1;toast('ديفندر الساعة ١١.. أكيد راعيه من الرياض')}}
+ if(L.t>3&&r<.2){o={k:'def',w:18,h:26,v:14,sw:1};if(!L.defShown){L.defShown=1;toast(T('ديفندر الساعة ١١.. أكيد راعيه من الرياض','Defender at 11 o’clock! Must be from Riyadh.'))}}
  else if(r<.45)o={k:'cone',w:10,h:12,v:0};
  else o={k:'car',w:16,h:24,v:16+Math.random()*18,c:pick(CARC)};
  o.lane=lane;o.x=LANES[lane];o.y=-32;L.objs.push(o);
@@ -420,19 +482,19 @@ function updL1(dt){
  moveObjs(dt);if(carHit())loseHeart(pick(CRASH));prog(L.t/L.dur);
  if(L.t>=L.dur&&G.hearts>0){
   L.arrival=.001;L.bank=0;L.fromX=L.px;L.lane=1;L.objs=[];G.inv=0;
-  $('#lvl').textContent='مدخل المواقف';
+  $('#lvl').textContent=T('مدخل المواقف','Car park entry');
  }}
 
 /* ---------- level 2: parking ---------- */
 function makeRow(){L.n++;const last=L.n===L.total,o=shuffle(GATES.filter(g=>g!==G.gate));
  const t=shuffle([{k:'gate',g:G.gate},Math.random()<.35?{k:'closed'}:{k:'gate',g:o[0]},{k:'gate',g:o[1]}]);
- L.rows.push({y:-24,t,done:0,last});if(last)toast('آخر بوابة.. ادخل وصفّ 🅿️')}
+ L.rows.push({y:-24,t,done:0,last});if(last)toast(T('آخر بوابة.. ادخل وصفّ 🅿️','Last gate! Pull in and park 🅿️'))}
 function updL2(dt){L.t+=dt;L.speed+=((66+L.n*7)-L.speed)*(-Math.expm1(-4.8*dt));G.scroll+=L.speed*dt;steer(dt);L.next-=dt;
  if(L.next<=0&&L.n<L.total){makeRow();L.next=2.2}
  const py=H-36;for(const r of L.rows){r.y+=L.speed*dt;if(!r.done&&r.y+18>=py+4){r.done=1;L.passed=(L.passed||0)+1;const x=r.t[L.lane];
-  if(x.k==='gate'&&x.g===G.gate){sfx.good();toast(r.last?'صفّيت عند بوابة الموقف '+G.gate:'✓ بوابة الموقف '+G.gate,'good')}
-  else if(x.k==='gate')loseHeart(`🚫 هذي بوابة ${x.g}. قسم ${G.block} يصفّ عند بوابة ${G.gate}`);
-  else loseHeart('🚧 هذا الطريق مسكّر');
+  if(x.k==='gate'&&x.g===G.gate){sfx.good();toast(r.last?T('صفّيت عند بوابة الموقف ','Parked at P')+G.gate:T('✓ بوابة الموقف ','✓ Parking gate P')+G.gate,'good')}
+  else if(x.k==='gate')loseHeart(T(`🚫 هذي بوابة ${x.g}. قسم ${G.block} يصفّ عند بوابة ${G.gate}`,`🚫 That’s P${x.g}. Section ${G.block} needs P${G.gate}.`));
+  else loseHeart(T('🚧 هذا الطريق مسكّر','🚧 Road closed'));
   if(r.last&&(x.k!=='gate'||x.g!==G.gate)&&G.hearts>0){L.n--;L.passed--;L.next=.68}}}
  L.rows=L.rows.filter(r=>r.y<H+30);const next=L.rows.find(r=>!r.done);
  prog(((L.passed||0)+(next?sat((next.y+24)/(py+10)):0))/L.total);
@@ -443,7 +505,7 @@ function updL2(dt){L.t+=dt;L.speed+=((66+L.n*7)-L.speed)*(-Math.expm1(-4.8*dt));
 function updL3(dt){L.t+=dt;L.speed=Math.min(81,40+L.t*1.4);if(keys.ArrowLeft)L.tx-=142*dt;if(keys.ArrowRight)L.tx+=142*dt;L.tx=Math.max(14,Math.min(106,L.tx));L.bx+=(L.tx-L.bx)*(-Math.expm1(-30*dt));
  L.next-=dt;if(L.next<=0){const ok=L.misses>=3||Math.random()<.42,it=ok?pick(ALLOW):pick(BAN);L.misses=ok?0:(L.misses||0)+1;L.items.push({x:14+Math.random()*92,y:84,ok,e:it[0],n:it[1],sp:.85+Math.random()*.35});L.next=Math.max(.5,.9-L.t*.012)+Math.random()*.3}
  const by=H-30;for(const it of L.items){it.y+=L.speed*it.sp*dt;if(!it.gone&&it.y+5>=by&&it.y<=by+8&&Math.abs(it.x-L.bx)<15){it.gone=1;
-  if(it.ok){L.caught++;sfx.good();toast('✓ '+it.n,'good')}else if(G.inv<=0)loseHeart('🚫 '+it.n+': ترجع السيارة');else it.gone=0}}
+  if(it.ok){L.caught++;sfx.good();toast('✓ '+it.n,'good')}else if(G.inv<=0)loseHeart('🚫 '+it.n+T(': ترجع السيارة',' — back to the car!'));else it.gone=0}}
  L.items=L.items.filter(it=>!it.gone&&it.y<H+20);prog(L.caught/L.need);if(G.hearts>0&&L.caught>=L.need)finishLevel()}
 
 /* ---------- boss ---------- */
@@ -451,7 +513,7 @@ function showQ(){const q=L.qs[L.qi%L.qs.length];L.qt=12;L.answering=true;quiz.cl
  const opts=shuffle([{t:q.a,ok:1},...q.w.map(t=>({t,ok:0}))]);const qa=quiz.querySelector('.qa');qa.innerHTML='';
  opts.forEach(o=>{const b=document.createElement('button');b.className='opt';b.dataset.key='ABC'[qa.children.length];b.textContent=o.t;b.onclick=e=>{e.stopPropagation();if(!L.answering)return;b.classList.add(o.ok?'ok':'no');answer(!!o.ok)};b.dataset.ok=o.ok;qa.appendChild(b)})}
 function answer(ok){L.answering=false;const q=L.qs[L.qi%L.qs.length],f=quiz.querySelector('.qf');quiz.querySelectorAll('.opt').forEach(b=>{if(b.dataset.ok==='1')b.classList.add('ok')});
- if(ok){L.hp--;L.hitT=.5;G.shake=.26;sfx.hit();f.textContent='💥 ضربة! '+q.why}else{loseHeart();f.textContent=(L.qt<=0?'⏱️ خلص الوقت. ':'❌ ')+q.why}
+ if(ok){L.hp--;L.hitT=.5;G.shake=.26;sfx.hit();f.textContent=T('💥 ضربة! ','💥 Hit! ')+q.why}else{loseHeart();f.textContent=(L.qt<=0?T('⏱️ خلص الوقت. ','⏱️ Time’s up. '):'❌ ')+q.why}
  L.wait=ok?1.9:2.7}
 function updBoss(dt){
  L.t+=dt;L.hitT=Math.max(0,L.hitT-dt);
@@ -530,7 +592,7 @@ function tiny(t,x,y,k,color){
  for(let i=0;i<t.length;i++){const a=alpha[t[i]];if(a)for(let r=0;r<7;r++){let m=parseInt(a.slice(2*r,2*r+2),16);for(let j=0;j<5;j++)if(m&(16>>j))box(l+(i*6+j)*k,y+r*k,k,k,color)}}
 }
 function arab(str,x,y,size,color=cream,bound=114){
- ctx.direction='rtl';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='700 '+size+'px "Aktiv Grotesk","Geeza Pro",Arial,sans-serif';ctx.fillStyle=color;ctx.fillText(str,x,y,bound)
+ ctx.direction=en?'ltr':'rtl';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='700 '+size+'px "Aktiv Grotesk","Geeza Pro",Arial,sans-serif';ctx.fillStyle=color;ctx.fillText(str,x,y,bound)
 }
 function sky(base,t){
  const colors=['#090e32','#0c123c','#101649','#161b58','#222270','#322786','#4c329b','#7641ac','#ab53b8','#dc629e','#ff837c','#ffaf79','#ffd891'];
@@ -624,7 +686,7 @@ function drawGate(){closeDome(74,190);concourse(74);turnstiles(76);
  }
  ctx.direction='ltr';if(!reduced&&G.inv>0)ctx.globalAlpha=.72+.24*Math.cos(G.inv*14);ctx.drawImage(BAGS,(L.bx||60)-14,H-33,28,20);ctx.globalAlpha=1}
 function word(text,cy,size,colors){
- ctx.save();ctx.direction='rtl';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='700 '+size+'px "Aktiv Grotesk","Geeza Pro",Arial,sans-serif';
+ ctx.save();ctx.direction=en?'ltr':'rtl';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='700 '+size+'px "Aktiv Grotesk","Geeza Pro",Arial,sans-serif';
  ctx.lineJoin='round';ctx.lineWidth=2.5;ctx.strokeStyle='#0a0933';
  for(const dy of [3.1,1.6,0])ctx.strokeText(text,60,cy+dy,105);
  const g=ctx.createLinearGradient(0,cy-size*.42,0,cy+size*.43);
@@ -647,33 +709,33 @@ function menu(t){
   ctx.save();ctx.translate(60+side*56,H*.612);ctx.scale(side,1);
   stamp(PALM,-1,-8,24,31);stamp(PALM,-7,1,15,18);ctx.restore()
  }
- const crest=H*.054;
- tiny('ARAMCO STADIUM',60,crest,.64,aqua);
- for(const s of [-1,1]){box(60+s*36-4,crest+1.8,8,.6,'#4473a8');sparkle(60+s*31,crest+2,1.5,lemon)}
+ const crest=H*.05;
+ tiny('ARAMCO STADIUM',44,crest,.64,aqua);
+ for(const s of [-1,1]){box(44+s*36-4,crest+1.8,8,.6,'#4473a8');sparkle(44+s*31,crest+2,1.5,lemon)}
  const cap=Math.min(18,H*.074);
- word('كيف أوصل',H*.136,cap,['#ffffff','#fffdee','#e4fdff','#92dbff','#54affa']);
- word('الملعب؟',H*.238,cap*1.28,['#fffab4','#ffee63','#ffcf32','#ff9a22','#f56730']);
- for(const x of [10,110])sparkle(x,H*.224,1.4+Math.sin(tt*4+x)*.55,'#ffe870');
+ word(T('كيف أوصل','ROAD TO THE'),H*.136,en?cap*.79:cap,['#ffffff','#fffdee','#e4fdff','#92dbff','#54affa']);
+ word(T('الملعب؟','STADIUM'),H*.238,en?cap*1.18:cap*1.28,['#fffab4','#ffee63','#ffcf32','#ff9a22','#f56730']);
+ for(const x of (en?[4,116]:[10,110]))sparkle(x,H*.224,1.4+Math.sin(tt*4+x)*.55,'#ffe870');
  const y=H*.667;
  box(0,y-8,120,H-y+8,'#0a1232');
  box(0,y-8,120,1,'#224489');box(0,y-7,120,.65,'#3ac4c7');
  for(let k=0;k<45;k++)box((k*3+tt*3)%123-2,y,1.6,.82,'#4487b8');
  [PCAR,PARK,BAGS,MONSTER].forEach((a,i)=>{
-  const x=102-i*28;
+  const x=en?18+i*28:102-i*28;
   box(x-8,y-7,16,15,ink);box(x-7,y+6,14,1,'#2e5790');
   stamp(a,x,y-.35+(reduced?0:Math.round(Math.sin(tt*3+i*1.3))*.5),[7.3,12,14,12][i])
  });
- arab('الطريق للملعب في ٤ مراحل، وكل مرحلة',60,H*.744,5.1,'#f5faff',110);
- arab('تعلّمك شي بتحتاجه يوم المباراة.',60,H*.783,5.1,'#f5faff',110);
+ arab(T('الطريق للملعب في ٤ مراحل، وكل مرحلة','Four levels to the stadium.'),60,H*.744,5.1,'#f5faff',110);
+ arab(T('تعلّمك شي بتحتاجه يوم المباراة.','Pick up matchday tips along the way.'),60,H*.783,5.1,'#f5faff',110);
  const center=H*.87,h=Math.min(18,H*.079),l=18,b=center-h/2;
  box(l,b+1,84,h+2,'#060722');box(l-1,b+1,86,h-1,'#060722');
  box(l,b+1,84,h,'#bb4d1e');box(l+1,b,82,h-1,lemon);box(l,b+1,84,h-3,lemon);
  box(l+1,b,82,1.3,'#fff79a');box(l,b+1,1,h-3,'#fff4a1');box(l+2,b+h-3,80,1,'#ff9d23');
  for(let j=0;j<4;j++)for(const s of [-1,1])box(60+s*(34-j)-.6,center-3+j*.8,1.25,5.6-j*1.6,ink);
- arab('ابدأ اللعب',60,center-.6,7.8,ink);
+ arab(T('ابدأ اللعب','START GAME'),60,center-.6,en?7.25:7.8,ink,64);
  let fx=10+(reduced?0:Math.round(Math.sin(t*5)));
  for(let j=0;j<5;j++)for(const s of [-1,1])box(60+s*(60-fx-j),center-4+j,.94,8-j*2,aqua)
- arab(muted?'دقيقتين تقريبًا   •   الصوت مغلق':'دقيقتين تقريبًا   •   الصوت شغّال',60,H*.958,4.35,'#a9c7e7');
+ arab(muted?T('دقيقتين تقريبًا   •   الصوت مغلق','2 min   •   Sound off'):T('دقيقتين تقريبًا   •   الصوت شغّال','2 min   •   Sound on'),60,H*.958,4.35,'#a9c7e7');
 }
 function drawBoss(){
  const t=L.t||0,d=L.dead||0;
@@ -806,7 +868,7 @@ function roadScene(){
   ctx.textBaseline='middle';ctx.textAlign='center';ctx.fillStyle='white';ctx.font='bold '+h*.73+'px "Aktiv Grotesk",sans-serif';
   ctx.fillText('P',60-signW/2+h*.5,sy+h*.54);
   ctx.font='700 '+h*.49+'px "Aktiv Grotesk","Geeza Pro",Arial,sans-serif';
-  ctx.direction='rtl';ctx.fillText('مواقف الملعب',60+h*.45,sy+h*.5,signW-h-2);
+  ctx.direction=en?'ltr':'rtl';ctx.fillText(T('مواقف الملعب','Stadium parking'),60+h*.45,sy+h*.5,signW-h-2);
   for(const n of [-28,0,28]){
    const cx=60+n*gk,cy=sy+h+1.7*gk;
    lit(glow('go','0,255,154',.75),cx,cy,9*gk);
@@ -918,7 +980,7 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{keys[e.key]=0});
 
-if(document.fonts)document.fonts.load('700 18px "Aktiv Grotesk"','ملعب أرامكو 123').then(()=>painted='').catch(()=>{});
+if(document.fonts)document.fonts.load('700 18px "Aktiv Grotesk"','ملعب أرامكو STADIUM 123').then(()=>painted='').catch(()=>{});
 hearts();titleScreen();requestAnimationFrame(loop);
 }
 </script>
